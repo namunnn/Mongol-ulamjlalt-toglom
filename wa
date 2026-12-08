@@ -1,0 +1,10 @@
+<! DOCTYPE html>
+<html>
+ <head>
+   <title>Mongol ulamjlalt togloom</title>
+ </head>
+ <body>
+   <button>start</button>
+   <button>new game</button>
+ </body>
+</html>
