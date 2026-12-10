@@ -492,7 +492,6 @@
 					fillPath("rgba(255,255,255,.55)", () => { context.moveTo(380, 503); context.bezierCurveTo(338, 554, 437, 607, 390, 670); context.strokeStyle = "rgba(255,255,255,.52)"; context.lineWidth = 4; context.stroke(); });
 					drawGer(105, 675, .88); drawShagaiTable(268, 755, .82); drawNaadam(452, 712, .82);
 					for (const [x, y, s] of [[30, 840, .8], [115, 905, 1], [190, 680, .7], [340, 900, .8], [500, 835, 1]]) drawGrass(x, y, s, "#879f79");
-					drawGirl(worldState.active ? worldState.playerX : 220, 852, .8);
 					return;
 				}
 
@@ -503,7 +502,6 @@
 				context.strokeStyle = "rgba(255,255,255,.62)"; context.lineWidth = 5; context.beginPath(); context.moveTo(709, 350); context.bezierCurveTo(673, 390, 742, 417, 791, 434); context.stroke();
 				drawNaadam(165, 405, .8); drawShagaiTable(425, 448, .82); drawGer(816, 400, 1.05);
 				for (const [x, y, s] of [[40, 495, .7], [111, 453, .6], [264, 491, .8], [347, 511, .6], [496, 492, .7], [730, 493, .8], [905, 480, .65]]) drawGrass(x, y, s, "#8a9e77");
-				drawGirl(worldState.active ? worldState.playerX : 600, 477, .82);
 			}
 
 			drawLandscape();
