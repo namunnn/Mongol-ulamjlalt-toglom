@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#f3e4dc" />
+		<title>Steppebound - Mongolian Adventure</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+		<style>
+			:root {
+				color-scheme: light;
+				--ink: #f4e9e1;
+				--deep: #fffaf4;
+				--paper: #655356;
+				--muted: #927c7c;
+				--gold: #ae8088;
+				--rust: #d6bbb2;
+				--line: #dac2b9;
+			}
+
+			* { box-sizing: border-box; }
+
+			body {
+				margin: 0;
+				min-width: 320px;
+				min-height: 100vh;
+				overflow: hidden;
+				background: var(--ink);
+				color: var(--paper);
+				font-family: "VT323", "Courier New", monospace;
+				font-size: 21px;
+			}
+
+			button, input { font: inherit; }
+
+			.world {
+				position: fixed;
+				inset: 0;
+				overflow: hidden;
+				background: #f3e3da;
+			}
+
+			#landscape {
+				display: block;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				object-position: center;
+				image-rendering: pixelated;
+			}
+
+			.shade {
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(90deg, rgba(250, 244, 235, .82) 0%, rgba(250, 244, 235, .68) 37%, rgba(250, 244, 235, .14) 75%, rgba(250, 244, 235, .06) 100%), linear-gradient(0deg, rgba(91, 77, 72, .12), transparent 35%);
+			}
+
+			.topbar, .bottom-bar {
+				position: absolute;
+				left: 0;
+				right: 0;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 24px 34px;
+				text-transform: uppercase;
+				font-size: 20px;
+				font-weight: 700;
+				letter-spacing: 0;
+			}
+
+			.topbar { top: 0; }
+			.bottom-bar { bottom: 0; color: rgba(101, 83, 86, .72); }
+
+			.wordmark { display: flex; align-items: center; gap: 12px; }
+			.mark {
+				width: 24px;
+				height: 24px;
+				border: 2px solid var(--gold);
+				position: relative;
+			}
+			.mark::before, .mark::after {
+				content: "";
+				position: absolute;
+				background: var(--gold);
+			}
+			.mark::before { width: 4px; height: 16px; left: 8px; top: 2px; }
+			.mark::after { width: 16px; height: 4px; left: 2px; top: 8px; }
+			.wordmark span:last-child { color: #947078; }
+			.chapter { display: flex; gap: 10px; align-items: center; color: var(--paper); }
+			.chapter i { width: 7px; height: 7px; background: #b7bba2; display: inline-block; }
+
+			.menu {
+				position: absolute;
+				left: clamp(24px, 11vw, 168px);
+				top: 50%;
+				width: min(440px, calc(100vw - 48px));
+				transform: translateY(-45%);
+				animation: arrive .7s steps(8, end) both;
+			}
+
+			.eyebrow {
+				margin: 0 0 18px;
+				color: var(--gold);
+				text-transform: uppercase;
+				font-size: 19px;
+				font-weight: 700;
+			}
+
+			h1 {
+				margin: 0;
+				max-width: 500px;
+				color: var(--paper);
+				font-family: "Silkscreen", "Courier New", monospace;
+				font-size: clamp(34px, 4vw, 50px);
+				line-height: 1.28;
+				text-transform: uppercase;
+				font-weight: 400;
+				text-shadow: 2px 2px 0 rgba(150, 115, 113, .12);
+			}
+
+			.subtitle {
+				margin: 16px 0 32px;
+				color: #806b6c;
+				font-size: 25px;
+			}
+
+			.menu-list { display: grid; gap: 9px; width: min(310px, 100%); }
+
+			.menu-button {
+				position: relative;
+				display: flex;
+				align-items: center;
+				min-height: 48px;
+				padding: 0 17px;
+				border: 1px solid rgba(112, 87, 83, .14);
+				border-left: 3px solid rgba(174, 128, 136, .3);
+				background: rgba(218, 210, 199, .44);
+				color: var(--paper);
+				text-align: left;
+				text-transform: uppercase;
+				font-size: 22px;
+				font-weight: 400;
+				cursor: pointer;
+				box-shadow: 2px 2px 0 rgba(89, 70, 70, .1);
+				transition: background-color .12s, transform .12s, border-color .12s;
+			}
+
+			.menu-button::before {
+				content: "";
+				width: 0;
+				height: 0;
+				margin-right: 0;
+				border-top: 5px solid transparent;
+				border-bottom: 5px solid transparent;
+				border-left: 7px solid var(--gold);
+				opacity: 0;
+				transition: opacity .12s, margin-right .12s;
+			}
+
+			.menu-button:hover, .menu-button:focus-visible {
+				border-color: rgba(145, 111, 111, .3);
+				background: rgba(240, 225, 216, .76);
+				outline: none;
+				transform: translateX(4px);
+			}
+			.menu-button:hover::before, .menu-button:focus-visible::before { opacity: 1; margin-right: 12px; }
+			.menu-button.primary { background: rgba(222, 192, 189, .56); border-color: rgba(130, 100, 100, .18); }
+			.menu-button.primary:hover, .menu-button.primary:focus-visible { background: rgba(235, 210, 207, .78); }
+			.menu-button .key {
+				margin-left: auto;
+				color: rgba(101, 83, 86, .56);
+				font-size: 17px;
+			}
+
+			.version { color: rgba(101, 83, 86, .62); font-weight: 400; }
+			.hint { display: flex; gap: 9px; align-items: center; }
+			.keycap { border: 1px solid rgba(101, 83, 86, .3); padding: 2px 7px; color: var(--paper); }
+
+			.dialog-backdrop {
+				position: fixed;
+				inset: 0;
+				z-index: 3;
+				display: grid;
+				place-items: center;
+				padding: 20px;
+				background: rgba(83, 66, 70, .28);
+			}
+
+			.dialog {
+				width: min(420px, 100%);
+				border: 2px solid var(--line);
+				padding: 25px;
+				background: var(--deep);
+				box-shadow: 5px 5px 0 rgba(83, 66, 70, .12);
+			}
+
+			.dialog h2 { margin: 0 0 22px; color: var(--gold); font-family: "Silkscreen", monospace; font-size: 18px; text-transform: uppercase; }
+			.setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0; font-size: 12px; text-transform: uppercase; }
+			.setting input[type="range"] { width: 150px; accent-color: var(--gold); }
+			.setting input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--rust); }
+			.dialog-actions { display: flex; justify-content: flex-end; margin-top: 26px; }
+			.dialog-actions .menu-button { min-height: 44px; padding: 0 14px; }
+
+			.journey {
+				position: fixed;
+				inset: 0;
+				z-index: 2;
+				display: grid;
+				place-items: center;
+				padding: 24px;
+				background: rgba(250, 244, 235, .88);
+				text-align: center;
+			}
+
+			.journey-panel { width: min(480px, 100%); animation: arrive .5s steps(6, end) both; }
+			.journey-panel h2 { margin: 12px 0; color: var(--gold); font-family: "Silkscreen", monospace; font-size: clamp(24px, 4vw, 42px); text-transform: uppercase; }
+			.journey-panel p { color: var(--paper); font-size: 25px; line-height: 1.25; }
+			.journey-panel .menu-list { margin: 26px auto 0; }
+			[hidden] { display: none !important; }
+
+			@keyframes arrive { from { opacity: 0; transform: translate(-8px, -45%); } to { opacity: 1; transform: translate(0, -45%); } }
+			@keyframes pixelFade { from { opacity: 0; } to { opacity: 1; } }
+
+			@media (max-width: 640px) {
+				#landscape { object-position: 80% center; }
+				.shade { background: linear-gradient(90deg, rgba(250, 244, 235, .82), rgba(250, 244, 235, .5)), linear-gradient(0deg, rgba(91, 77, 72, .12), transparent 70%); }
+				.topbar, .bottom-bar { padding: 18px 20px; }
+				.topbar { font-size: 9px; }
+				.chapter { gap: 6px; }
+				.menu { left: 20px; top: 46%; width: min(265px, calc(100vw - 130px)); }
+				h1 { font-size: clamp(24px, 8vw, 32px); }
+				.subtitle { margin: 12px 0 24px; font-size: 19px; }
+				.menu-list { width: min(340px, 100%); }
+				.bottom-bar { font-size: 9px; }
+				.hint { gap: 6px; }
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				*, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+			}
+		</style>
+	</head>
+	<body>
+		<main class="world" aria-label="Steppebound game title screen">
+			<canvas id="landscape" aria-hidden="true"></canvas>
+			<div class="shade" aria-hidden="true"></div>
+
+			<header class="topbar">
+				<div class="wordmark"><span class="mark" aria-hidden="true"></span><span>Steppebound</span></div>
+				<div class="chapter"><i aria-hidden="true"></i> The Eastern Steppe</div>
+			</header>
+
+			<section class="menu" id="homeMenu" aria-labelledby="gameTitle">
+				<p class="eyebrow">A Mongolian pixel adventure</p>
+				<h1 id="gameTitle">Where the<br />wind leads</h1>
+				<p class="subtitle">The horizon is yours to follow.</p>
+				<nav class="menu-list" aria-label="Main menu">
+					<button class="menu-button primary" id="startButton" type="button">Start <span class="key">ENTER</span></button>
+					<button class="menu-button" id="newGameButton" type="button">New game <span class="key">N</span></button>
+					<button class="menu-button" id="settingsButton" type="button">Settings <span class="key">S</span></button>
+				</nav>
+			</section>
+
+			<footer class="bottom-bar">
+				<span class="version">A small journey begins · v0.1</span>
+				<span class="hint"><span class="keycap">↑</span><span class="keycap">↓</span> Navigate <span class="keycap">↵</span> Select</span>
+			</footer>
+
+			<section class="dialog-backdrop" id="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+				<div class="dialog">
+					<h2 id="settingsTitle">Settings</h2>
+					<label class="setting" for="volume"><span>Master volume</span><input id="volume" type="range" min="0" max="100" value="70" /></label>
+					<label class="setting" for="screenShake"><span>Screen shake</span><input id="screenShake" type="checkbox" checked /></label>
+					<div class="dialog-actions"><button class="menu-button primary" id="closeSettings" type="button">Back</button></div>
+				</div>
+			</section>
+
+			<section class="journey" id="journeyScreen" aria-live="polite" hidden>
+				<div class="journey-panel">
+					<p class="eyebrow" id="journeyChapter">The Eastern Steppe</p>
+					<h2 id="journeyTitle">The trail begins</h2>
+					<p id="journeyText">A wide sky, a steady horse, and a thousand miles of open country. Your story is waiting out there.</p>
+					<nav class="menu-list" aria-label="Journey options">
+						<button class="menu-button primary" id="rideButton" type="button">Ride into the steppe <span class="key">ENTER</span></button>
+						<button class="menu-button" id="returnButton" type="button">Return to title</button>
+					</nav>
+				</div>
+			</section>
+		</main>
+
+		<script>
+			const canvas = document.querySelector("#landscape");
+			const context = canvas.getContext("2d");
+
+			function drawLandscape() {
+				const portrait = matchMedia("(max-width: 640px)").matches;
+				const width = portrait ? 180 : 320;
+				const height = portrait ? 320 : 180;
+				canvas.width = width;
+				canvas.height = height;
+				const rect = (x, y, w, h, color) => {
+					context.fillStyle = color;
+					context.fillRect(x, y, w, h);
+				};
+				const pixelHill = (x, y, hillWidth, hillHeight, color) => {
+					for (let row = 0; row < hillHeight; row += 2) {
+						const inset = Math.min(Math.floor((hillHeight - row) / 2) * 2, hillWidth / 3);
+						rect(x + inset, y + row, hillWidth - inset * 2, 2, color);
+					}
+				};
+				const cloud = (x, y, scale = 1) => {
+					rect(x + 5 * scale, y, 12 * scale, 4 * scale, "#f9fcf6");
+					rect(x, y + 4 * scale, 25 * scale, 6 * scale, "#f9fcf6");
+					rect(x + 5 * scale, y + 10 * scale, 16 * scale, 3 * scale, "#f9fcf6");
+				};
+				const drawGirl = (x, y, scale = 1) => {
+					const p = (px, py, w, h, color) => rect(x + px * scale, y + py * scale, w * scale, h * scale, color);
+					p(3, 59, 29, 3, "#758777");
+					p(6, 2, 21, 9, "#453d48"); p(4, 7, 5, 20, "#453d48"); p(24, 7, 5, 21, "#453d48");
+					p(7, 8, 17, 14, "#f1c8a9"); p(5, 11, 2, 5, "#f1c8a9"); p(24, 11, 2, 5, "#f1c8a9");
+					p(7, 5, 17, 5, "#453d48"); p(10, 4, 9, 3, "#c98785");
+					p(11, 13, 2, 2, "#3e3742"); p(19, 13, 2, 2, "#3e3742");
+					p(9, 17, 3, 1, "#dc9891"); p(21, 17, 3, 1, "#dc9891"); p(15, 18, 3, 1, "#9c626b");
+					p(13, 22, 6, 5, "#f1c8a9");
+					p(9, 25, 14, 17, "#438f98"); p(4, 26, 6, 12, "#438f98"); p(22, 26, 7, 12, "#438f98");
+					p(3, 35, 7, 4, "#f1c8a9"); p(23, 35, 6, 4, "#f1c8a9");
+					p(8, 39, 16, 5, "#438f98"); p(6, 44, 20, 4, "#438f98"); p(4, 48, 24, 5, "#438f98"); p(2, 53, 28, 5, "#438f98");
+					p(7, 39, 18, 3, "#d48783"); p(2, 56, 28, 2, "#f0c77e");
+					p(8, 28, 3, 12, "#f2cd84"); p(21, 28, 3, 12, "#f2cd84");
+					p(8, 58, 8, 5, "#59434b"); p(18, 58, 8, 5, "#59434b");
+					p(4, 20, 4, 10, "#453d48"); p(25, 20, 4, 10, "#453d48");
+					p(4, 24, 4, 3, "#c98785"); p(25, 24, 4, 3, "#c98785");
+				};
+
+				if (portrait) {
+					rect(0, 0, width, height, "#a9dff0");
+					rect(0, 0, width, 124, "#b9e8f4");
+					rect(0, 124, width, 54, "#f5d6c6");
+					rect(130, 39, 14, 14, "#ffe29b"); rect(134, 35, 6, 22, "#ffe29b"); rect(126, 43, 22, 6, "#ffe29b");
+					cloud(17, 37, 1); cloud(66, 83, 1);
+					rect(0, 161, width, 54, "#c2c6a9");
+					rect(0, 184, width, 57, "#d2c594");
+					rect(0, 215, width, 105, "#c3b77f");
+					rect(0, 264, width, 56, "#aaa478");
+					pixelHill(-12, 151, 110, 22, "#afc9bd"); pixelHill(63, 144, 135, 32, "#9dbbb4");
+					for (const [fx, fy] of [[22, 203], [48, 256], [85, 188], [164, 246], [30, 293], [91, 287], [158, 305]]) {
+						rect(fx, fy, 2, 7, "#87936a"); rect(fx - 3, fy + 2, 8, 2, "#87936a");
+						rect(fx - 1, fy + 1, 4, 3, "#f3c6b8");
+					}
+					rect(29, 211, 31, 20, "#f7ecd8"); rect(34, 206, 21, 5, "#f7ecd8"); rect(25, 217, 39, 14, "#f7ecd8"); rect(43, 215, 6, 16, "#ce8f8e");
+					drawGirl(130, 222, 1);
+					return;
+				}
+
+				rect(0, 0, width, height, "#a9dff0");
+				rect(0, 0, width, 78, "#b9e8f4");
+				rect(0, 78, width, 35, "#f5d6c6");
+				rect(249, 21, 13, 13, "#ffe29b"); rect(253, 17, 5, 21, "#ffe29b"); rect(245, 25, 21, 5, "#ffe29b");
+				cloud(27, 29, 1); cloud(80, 49, 1); cloud(274, 55, 1);
+				rect(0, 103, 320, 25, "#c1c6a9");
+				rect(0, 113, 320, 30, "#d2c594");
+				rect(0, 136, 320, 44, "#c3b77f");
+				rect(0, 154, 320, 26, "#aaa478");
+				pixelHill(-18, 99, 164, 24, "#afc8c0"); pixelHill(80, 95, 155, 30, "#a2c3bd"); pixelHill(214, 101, 138, 23, "#98bbb7");
+				for (const [fx, fy] of [[16, 123], [42, 151], [71, 132], [97, 160], [151, 129], [177, 149], [246, 143], [306, 159]]) {
+					rect(fx, fy, 2, 7, "#87936a"); rect(fx - 3, fy + 2, 8, 2, "#87936a");
+					rect(fx - 1, fy + 1, 4, 3, "#f3c6b8");
+				}
+				rect(275, 108, 25, 16, "#f7ecd8"); rect(279, 103, 17, 5, "#f7ecd8");
+				rect(271, 113, 33, 11, "#f7ecd8"); rect(285, 111, 5, 13, "#ce8f8e");
+				drawGirl(208, 91, 1);
+			}
+
+			drawLandscape();
+			window.addEventListener("resize", drawLandscape);
+
+			const settingsDialog = document.querySelector("#settingsDialog");
+			const journeyScreen = document.querySelector("#journeyScreen");
+			const homeMenu = document.querySelector("#homeMenu");
+			const menuButtons = [...homeMenu.querySelectorAll("button")];
+
+			function openJourney(isNewGame) {
+				document.querySelector("#journeyChapter").textContent = "The Eastern Steppe";
+				document.querySelector("#journeyTitle").textContent = isNewGame ? "A new trail" : "The trail begins";
+				document.querySelector("#journeyText").textContent = isNewGame
+					? "A fresh start beneath the endless sky. Choose your path and let the wind carry you onward."
+					: "A wide sky, a steady horse, and a thousand miles of open country. Your story is waiting out there.";
+				document.querySelector("#rideButton").hidden = false;
+				homeMenu.hidden = true;
+				journeyScreen.hidden = false;
+				document.querySelector("#returnButton").focus();
+			}
+
+			function closeJourney() {
+				journeyScreen.hidden = true;
+				homeMenu.hidden = false;
+				document.querySelector("#startButton").focus();
+			}
+
+			document.querySelector("#startButton").addEventListener("click", () => openJourney(false));
+			document.querySelector("#newGameButton").addEventListener("click", () => openJourney(true));
+			document.querySelector("#settingsButton").addEventListener("click", () => {
+				settingsDialog.hidden = false;
+				document.querySelector("#closeSettings").focus();
+			});
+			document.querySelector("#closeSettings").addEventListener("click", () => {
+				settingsDialog.hidden = true;
+				document.querySelector("#settingsButton").focus();
+			});
+			document.querySelector("#returnButton").addEventListener("click", closeJourney);
+			document.querySelector("#rideButton").addEventListener("click", () => {
+				document.querySelector("#journeyChapter").textContent = "Day 1 · The open grassland";
+				document.querySelector("#journeyTitle").textContent = "The world awaits";
+				document.querySelector("#journeyText").textContent = "You set out across the grassland. This is the beginning of your Mongolian adventure.";
+				document.querySelector("#rideButton").hidden = true;
+			});
+
+			document.addEventListener("keydown", (event) => {
+				if (!journeyScreen.hidden || !settingsDialog.hidden) {
+					if (event.key === "Escape") {
+						settingsDialog.hidden = true;
+						closeJourney();
+					}
+					return;
+				}
+				if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+					event.preventDefault();
+					const currentIndex = menuButtons.indexOf(document.activeElement);
+					const direction = event.key === "ArrowDown" ? 1 : -1;
+					const nextIndex = currentIndex < 0 ? 0 : (currentIndex + direction + menuButtons.length) % menuButtons.length;
+					menuButtons[nextIndex].focus();
+					return;
+				}
+				if (event.key === "Enter") {
+					if (homeMenu.contains(document.activeElement)) document.activeElement.click();
+					else openJourney(false);
+				}
+				if (event.key.toLowerCase() === "n") openJourney(true);
+				if (event.key.toLowerCase() === "s") {
+					settingsDialog.hidden = false;
+					document.querySelector("#closeSettings").focus();
+				}
+			});
+		</script>
+	</body>
+</html>
