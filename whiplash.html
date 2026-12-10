@@ -4,20 +4,20 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="theme-color" content="#f3e4dc" />
-		<title>Steppebound - Mongolian Adventure</title>
+		<title>Steppebound - Mongolian Life Sim</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
 		<style>
 			:root {
 				color-scheme: light;
-				--ink: #f4e9e1;
-				--deep: #fffaf4;
-				--paper: #655356;
-				--muted: #927c7c;
-				--gold: #ae8088;
-				--rust: #d6bbb2;
-				--line: #dac2b9;
+				--ink: #f4ece2;
+				--deep: #fffaf3;
+				--paper: #454854;
+				--muted: #858493;
+				--gold: #b98578;
+				--rust: #e4c2b6;
+				--line: #dcc8bc;
 			}
 
 			* { box-sizing: border-box; }
@@ -39,7 +39,7 @@
 				position: fixed;
 				inset: 0;
 				overflow: hidden;
-				background: #f3e3da;
+				background: #dceaf3;
 			}
 
 			#landscape {
@@ -137,6 +137,7 @@
 				padding: 0 17px;
 				border: 1px solid rgba(112, 87, 83, .14);
 				border-left: 3px solid rgba(174, 128, 136, .3);
+				border-radius: 999px;
 				background: rgba(218, 210, 199, .44);
 				color: var(--paper);
 				text-align: left;
@@ -197,28 +198,49 @@
 				box-shadow: 5px 5px 0 rgba(83, 66, 70, .12);
 			}
 
-			.dialog h2 { margin: 0 0 22px; color: var(--gold); font-family: "Silkscreen", monospace; font-size: 18px; text-transform: uppercase; }
+			.dialog h2 { margin: 0 0 22px; color: var(--gold); font-family: "DM Serif Display", Georgia, serif; font-size: 25px; }
 			.setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0; font-size: 12px; text-transform: uppercase; }
 			.setting input[type="range"] { width: 150px; accent-color: var(--gold); }
 			.setting input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--rust); }
 			.dialog-actions { display: flex; justify-content: flex-end; margin-top: 26px; }
 			.dialog-actions .menu-button { min-height: 44px; padding: 0 14px; }
 
-			.journey {
-				position: fixed;
+			.world-ui {
+				position: absolute;
 				inset: 0;
 				z-index: 2;
-				display: grid;
-				place-items: center;
-				padding: 24px;
-				background: rgba(250, 244, 235, .88);
-				text-align: center;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				padding: 24px 34px;
+				pointer-events: none;
 			}
-
-			.journey-panel { width: min(480px, 100%); animation: arrive .5s steps(6, end) both; }
-			.journey-panel h2 { margin: 12px 0; color: var(--gold); font-family: "Silkscreen", monospace; font-size: clamp(24px, 4vw, 42px); text-transform: uppercase; }
-			.journey-panel p { color: var(--paper); font-size: 25px; line-height: 1.25; }
-			.journey-panel .menu-list { margin: 26px auto 0; }
+			.world-ui > * { pointer-events: auto; }
+			.world-top, .world-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+			.world-top { padding: 9px 13px; border-bottom: 2px solid rgba(101, 83, 86, .2); background: rgba(255, 250, 244, .72); }
+			.world-place { display: grid; gap: 2px; }
+			.world-discoveries { display: flex; align-items: baseline; gap: 8px; }
+			.world-place span, .world-discoveries span { color: #947078; font-size: 16px; text-transform: uppercase; }
+			.world-place strong, .world-discoveries strong { color: var(--paper); font-size: 22px; font-weight: 400; }
+			.world-top-actions { display: flex; gap: 8px; align-items: center; }
+			.world-top-actions .menu-button { min-height: 42px; padding: 0 12px; }
+			.world-bottom { align-items: flex-end; padding: 34px 13px 0; background: linear-gradient(transparent, rgba(250, 244, 235, .84)); }
+			.world-message { max-width: 500px; margin: 0; color: var(--paper); font-size: 24px; line-height: 1.15; }
+			.world-controls { display: flex; align-items: center; gap: 8px; }
+			.walk-controls { display: flex; gap: 5px; }
+			.walk-button { width: 44px; height: 44px; border: 1px solid rgba(112, 87, 83, .2); border-radius: 50%; background: rgba(255, 251, 245, .82); color: var(--paper); font-size: 25px; cursor: pointer; }
+			.walk-button:hover, .walk-button:focus-visible { background: #f0e1d8; outline: 2px solid rgba(174, 128, 136, .4); }
+			#interactButton { min-width: 150px; }
+			#interactButton:disabled { opacity: .58; cursor: default; }
+			.interaction-layer { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 20px; background: rgba(77, 66, 70, .2); }
+			.interaction-panel { width: min(440px, 100%); padding: 22px; border: 2px solid var(--line); background: var(--deep); box-shadow: 5px 5px 0 rgba(83, 66, 70, .12); }
+			.interaction-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+			.interaction-heading h2 { margin: 0; color: var(--gold); font-family: "DM Serif Display", Georgia, serif; font-size: 25px; line-height: 1.2; }
+			.interaction-panel p { color: var(--paper); font-size: 23px; line-height: 1.2; }
+			.interaction-panel .menu-button { min-width: 185px; }
+			#interactionResult { color: #806b6c; }
+			body.world-active .topbar, body.world-active .bottom-bar { visibility: hidden; }
+			body.world-active .shade { opacity: .14; }
 			[hidden] { display: none !important; }
 
 			@keyframes arrive { from { opacity: 0; transform: translate(-8px, -45%); } to { opacity: 1; transform: translate(0, -45%); } }
@@ -227,6 +249,23 @@
 			@media (max-width: 640px) {
 				#landscape { object-position: 80% center; }
 				.shade { background: linear-gradient(90deg, rgba(250, 244, 235, .82), rgba(250, 244, 235, .5)), linear-gradient(0deg, rgba(91, 77, 72, .12), transparent 70%); }
+				.world-ui { padding: 12px 10px; }
+				.world-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; padding: 7px; }
+				.world-place { grid-column: 1; grid-row: 1; min-width: 0; }
+				.world-discoveries { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+				.world-place span, .world-discoveries span { font-size: 13px; }
+				.world-place strong, .world-discoveries strong { font-size: 17px; }
+				.world-top-actions { gap: 4px; }
+				.world-top-actions { grid-column: 2; grid-row: 1; }
+				.world-top-actions .menu-button { min-height: 38px; padding: 0 8px; font-size: 17px; }
+				.world-bottom { flex-direction: column; align-items: stretch; gap: 10px; padding: 20px 7px 0; }
+				.world-message { max-width: 100%; font-size: 20px; }
+				.world-controls { justify-content: space-between; gap: 5px; }
+				.walk-button { width: 40px; height: 42px; }
+				#interactButton { min-width: 0; flex: 1; padding: 0 8px; font-size: 18px; }
+				.interaction-panel { padding: 17px; }
+				.interaction-heading h2 { font-size: 16px; }
+				.interaction-panel p { font-size: 20px; }
 				.topbar, .bottom-bar { padding: 18px 20px; }
 				.topbar { font-size: 9px; }
 				.chapter { gap: 6px; }
@@ -244,7 +283,7 @@
 		</style>
 	</head>
 	<body>
-		<main class="world" aria-label="Steppebound game title screen">
+		<main class="world" aria-label="Steppebound Mongolian life simulation">
 			<canvas id="landscape" aria-hidden="true"></canvas>
 			<div class="shade" aria-hidden="true"></div>
 
@@ -278,15 +317,33 @@
 				</div>
 			</section>
 
-			<section class="journey" id="journeyScreen" aria-live="polite" hidden>
-				<div class="journey-panel">
-					<p class="eyebrow" id="journeyChapter">The Eastern Steppe</p>
-					<h2 id="journeyTitle">The trail begins</h2>
-					<p id="journeyText">A wide sky, a steady horse, and a thousand miles of open country. Your story is waiting out there.</p>
-					<nav class="menu-list" aria-label="Journey options">
-						<button class="menu-button primary" id="rideButton" type="button">Ride into the steppe <span class="key">ENTER</span></button>
-						<button class="menu-button" id="returnButton" type="button">Return to title</button>
-					</nav>
+			<section class="world-ui" id="worldUi" aria-label="Steppe world" hidden>
+				<header class="world-top">
+					<div class="world-place"><span>Now visiting</span><strong id="placeName">Open meadow</strong></div>
+					<div class="world-discoveries"><span>Journal</span><strong id="discoveryCount">0 / 3</strong></div>
+					<div class="world-top-actions">
+						<button class="menu-button" id="openJournal" type="button">Journal</button>
+						<button class="menu-button" id="leaveWorld" type="button">Title</button>
+					</div>
+				</header>
+				<footer class="world-bottom">
+					<p class="world-message" id="worldMessage" role="status">Walk around and meet people to discover steppe life.</p>
+					<div class="world-controls">
+						<div class="walk-controls" aria-label="Walking controls">
+							<button class="walk-button" id="walkLeft" type="button" aria-label="Walk left">←</button>
+							<button class="walk-button" id="walkRight" type="button" aria-label="Walk right">→</button>
+						</div>
+						<button class="menu-button primary" id="interactButton" type="button" disabled>Move closer</button>
+						<span class="keycap">E</span>
+					</div>
+				</footer>
+			</section>
+			<section class="interaction-layer" id="interactionLayer" role="dialog" aria-modal="true" aria-labelledby="interactionTitle" hidden>
+				<div class="interaction-panel">
+					<header class="interaction-heading"><h2 id="interactionTitle">A place on the steppe</h2><button class="menu-button" id="closeInteraction" type="button">Close</button></header>
+					<p id="interactionText"></p>
+					<p id="interactionResult" role="status" hidden></p>
+					<button class="menu-button primary" id="activityButton" type="button">Explore</button>
 				</div>
 			</section>
 		</main>
@@ -294,114 +351,295 @@
 		<script>
 			const canvas = document.querySelector("#landscape");
 			const context = canvas.getContext("2d");
+			const worldState = { active: false, playerX: 510, currentLandmark: null, discoveries: new Set(), interaction: null, shagaiCasts: 0 };
 
 			function drawLandscape() {
 				const portrait = matchMedia("(max-width: 640px)").matches;
-				const width = portrait ? 180 : 320;
-				const height = portrait ? 320 : 180;
-				canvas.width = width;
-				canvas.height = height;
-				const rect = (x, y, w, h, color) => {
-					context.fillStyle = color;
-					context.fillRect(x, y, w, h);
+				const width = portrait ? 540 : 960;
+				const height = portrait ? 960 : 540;
+				const renderScale = .5;
+				canvas.width = width * renderScale;
+				canvas.height = height * renderScale;
+				context.setTransform(1, 0, 0, 1, 0, 0);
+				context.clearRect(0, 0, canvas.width, canvas.height);
+				context.imageSmoothingEnabled = false;
+				context.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+
+				const fillPath = (fill, buildPath) => {
+					context.beginPath();
+					buildPath();
+					context.fillStyle = fill;
+					context.fill();
 				};
-				const pixelHill = (x, y, hillWidth, hillHeight, color) => {
-					for (let row = 0; row < hillHeight; row += 2) {
-						const inset = Math.min(Math.floor((hillHeight - row) / 2) * 2, hillWidth / 3);
-						rect(x + inset, y + row, hillWidth - inset * 2, 2, color);
+				const drawCloud = (x, y, size) => {
+					context.save();
+					context.fillStyle = "rgba(255, 252, 248, .9)";
+					context.beginPath();
+					context.ellipse(x, y, 44 * size, 17 * size, 0, 0, Math.PI * 2);
+					context.ellipse(x - 25 * size, y + 3 * size, 25 * size, 13 * size, 0, 0, Math.PI * 2);
+					context.ellipse(x + 22 * size, y + 2 * size, 30 * size, 15 * size, 0, 0, Math.PI * 2);
+					context.fill();
+					context.restore();
+				};
+				const drawGer = (centerX, baseY, size) => {
+					context.save();
+					context.translate(centerX, baseY);
+					context.scale(size, size);
+					context.fillStyle = "rgba(91, 91, 88, .18)";
+					context.beginPath(); context.ellipse(0, 1, 84, 14, 0, 0, Math.PI * 2); context.fill();
+					context.fillStyle = "#f8eee0";
+					context.beginPath(); context.ellipse(0, -28, 68, 43, 0, Math.PI, Math.PI * 2); context.lineTo(68, 0); context.quadraticCurveTo(0, 20, -68, 0); context.closePath(); context.fill();
+					context.strokeStyle = "#c9ac94"; context.lineWidth = 3; context.stroke();
+					context.fillStyle = "#c78f8e";
+					context.beginPath(); context.ellipse(0, -68, 21, 8, 0, 0, Math.PI * 2); context.fill();
+					context.fillStyle = "#e8c6b1";
+					context.beginPath(); context.moveTo(-20, -1); context.quadraticCurveTo(-18, -42, 0, -46); context.quadraticCurveTo(18, -42, 20, -1); context.closePath(); context.fill();
+					context.fillStyle = "#b97e7d";
+					context.beginPath(); context.moveTo(-16, 0); context.lineTo(-13, -24); context.quadraticCurveTo(0, -39, 13, -24); context.lineTo(16, 0); context.closePath(); context.fill();
+					context.strokeStyle = "#d5b89f"; context.lineWidth = 2; context.beginPath(); context.moveTo(-49, -10); context.quadraticCurveTo(0, 5, 49, -10); context.stroke();
+					context.restore();
+				};
+				const drawShagaiTable = (x, y, size) => {
+					context.save(); context.translate(x, y); context.scale(size, size);
+					context.fillStyle = "rgba(76, 67, 58, .18)"; context.beginPath(); context.ellipse(0, 5, 53, 10, 0, 0, Math.PI * 2); context.fill();
+					context.fillStyle = "#9a735c"; context.fillRect(-42, -4, 84, 8); context.fillRect(-34, 4, 7, 38); context.fillRect(27, 4, 7, 38);
+					context.fillStyle = "#f4ead8";
+					for (const [boneX, boneY, tilt] of [[-22, -15, -.3], [0, -17, .15], [21, -13, .45]]) {
+						context.save(); context.translate(boneX, boneY); context.rotate(tilt); context.beginPath(); context.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2); context.fill(); context.restore();
 					}
+					context.restore();
 				};
-				const cloud = (x, y, scale = 1) => {
-					rect(x + 5 * scale, y, 12 * scale, 4 * scale, "#f9fcf6");
-					rect(x, y + 4 * scale, 25 * scale, 6 * scale, "#f9fcf6");
-					rect(x + 5 * scale, y + 10 * scale, 16 * scale, 3 * scale, "#f9fcf6");
+				const drawNaadam = (x, y, size) => {
+					context.save(); context.translate(x, y); context.scale(size, size);
+					context.fillStyle = "#8eaa88"; context.fillRect(-3, -96, 6, 96);
+					context.fillStyle = "#df9f9e"; context.beginPath(); context.moveTo(3, -92); context.lineTo(56, -78); context.lineTo(3, -63); context.closePath(); context.fill();
+					context.fillStyle = "#9eb8d4"; context.beginPath(); context.moveTo(3, -62); context.lineTo(42, -52); context.lineTo(3, -42); context.closePath(); context.fill();
+					context.restore();
 				};
-				const drawGirl = (x, y, scale = 1) => {
-					const p = (px, py, w, h, color) => rect(x + px * scale, y + py * scale, w * scale, h * scale, color);
-					p(3, 59, 29, 3, "#758777");
-					p(6, 2, 21, 9, "#453d48"); p(4, 7, 5, 20, "#453d48"); p(24, 7, 5, 21, "#453d48");
-					p(7, 8, 17, 14, "#f1c8a9"); p(5, 11, 2, 5, "#f1c8a9"); p(24, 11, 2, 5, "#f1c8a9");
-					p(7, 5, 17, 5, "#453d48"); p(10, 4, 9, 3, "#c98785");
-					p(11, 13, 2, 2, "#3e3742"); p(19, 13, 2, 2, "#3e3742");
-					p(9, 17, 3, 1, "#dc9891"); p(21, 17, 3, 1, "#dc9891"); p(15, 18, 3, 1, "#9c626b");
-					p(13, 22, 6, 5, "#f1c8a9");
-					p(9, 25, 14, 17, "#438f98"); p(4, 26, 6, 12, "#438f98"); p(22, 26, 7, 12, "#438f98");
-					p(3, 35, 7, 4, "#f1c8a9"); p(23, 35, 6, 4, "#f1c8a9");
-					p(8, 39, 16, 5, "#438f98"); p(6, 44, 20, 4, "#438f98"); p(4, 48, 24, 5, "#438f98"); p(2, 53, 28, 5, "#438f98");
-					p(7, 39, 18, 3, "#d48783"); p(2, 56, 28, 2, "#f0c77e");
-					p(8, 28, 3, 12, "#f2cd84"); p(21, 28, 3, 12, "#f2cd84");
-					p(8, 58, 8, 5, "#59434b"); p(18, 58, 8, 5, "#59434b");
-					p(4, 20, 4, 10, "#453d48"); p(25, 20, 4, 10, "#453d48");
-					p(4, 24, 4, 3, "#c98785"); p(25, 24, 4, 3, "#c98785");
+				const drawGirl = (centerX, baseY, size) => {
+					context.save();
+					context.translate(centerX, baseY);
+					context.scale(size, size);
+					context.fillStyle = "rgba(80, 89, 84, .16)";
+					context.beginPath(); context.ellipse(0, 1, 25, 5, 0, 0, Math.PI * 2); context.fill();
+					const hairGradient = context.createLinearGradient(-22, -245, 28, -175);
+					hairGradient.addColorStop(0, "#614d54"); hairGradient.addColorStop(.48, "#493d4c"); hairGradient.addColorStop(1, "#806370");
+					context.fillStyle = hairGradient;
+					context.beginPath();
+					context.moveTo(-12, -237); context.bezierCurveTo(-30, -240, -33, -222, -25, -210);
+					context.bezierCurveTo(-32, -198, -29, -183, -17, -178); context.lineTo(-13, -202);
+					context.quadraticCurveTo(0, -211, 13, -202); context.lineTo(18, -178);
+					context.bezierCurveTo(32, -185, 33, -201, 25, -214); context.bezierCurveTo(34, -230, 20, -244, 5, -239);
+					context.quadraticCurveTo(-4, -247, -12, -237); context.closePath(); context.fill();
+					const skinGradient = context.createLinearGradient(-12, -239, 12, -209);
+					skinGradient.addColorStop(0, "#ffe3ce"); skinGradient.addColorStop(1, "#e8b99f");
+					context.fillStyle = skinGradient; context.beginPath(); context.ellipse(0, -224, 11.5, 15, 0, 0, Math.PI * 2); context.fill();
+					context.fillStyle = hairGradient;
+					context.beginPath(); context.moveTo(-12, -234); context.bezierCurveTo(-9, -246, -1, -241, 2, -235); context.quadraticCurveTo(11, -246, 13, -232); context.lineTo(8, -226); context.lineTo(3, -232); context.lineTo(-2, -225); context.lineTo(-7, -232); context.lineTo(-12, -227); context.closePath(); context.fill();
+					context.strokeStyle = "#9a7c82"; context.lineWidth = 1.5; context.lineCap = "round";
+					context.beginPath(); context.moveTo(-9, -237); context.quadraticCurveTo(-16, -227, -12, -217); context.moveTo(10, -236); context.quadraticCurveTo(16, -227, 12, -218); context.stroke();
+					context.fillStyle = "#f0d195"; context.beginPath(); context.arc(10, -238, 2.7, 0, Math.PI * 2); context.fill();
+					for (const eyeX of [-4.5, 4.5]) {
+						context.fillStyle = "#fffaf6"; context.beginPath(); context.ellipse(eyeX, -226, 2.6, 3.6, 0, 0, Math.PI * 2); context.fill();
+						context.fillStyle = "#7892ad"; context.beginPath(); context.ellipse(eyeX, -225.5, 1.55, 2.9, 0, 0, Math.PI * 2); context.fill();
+						context.fillStyle = "#393b49"; context.beginPath(); context.ellipse(eyeX, -225, .8, 1.9, 0, 0, Math.PI * 2); context.fill();
+						context.fillStyle = "#fff"; context.beginPath(); context.arc(eyeX - .55, -227, .8, 0, Math.PI * 2); context.fill();
+					}
+					context.strokeStyle = "#604e58"; context.lineWidth = 1.2; context.beginPath(); context.moveTo(-7.5, -230); context.quadraticCurveTo(-4.5, -233, -1.5, -230); context.moveTo(1.5, -230); context.quadraticCurveTo(4.5, -233, 7.5, -230); context.stroke();
+					context.fillStyle = "rgba(220, 143, 147, .45)"; context.beginPath(); context.ellipse(-8, -219, 2.8, 1.5, 0, 0, Math.PI * 2); context.ellipse(8, -219, 2.8, 1.5, 0, 0, Math.PI * 2); context.fill();
+					context.strokeStyle = "#a66e77"; context.lineWidth = 1; context.beginPath(); context.moveTo(-1.5, -213); context.quadraticCurveTo(0, -211.5, 1.5, -213); context.stroke();
+					context.fillStyle = skinGradient; context.fillRect(-3.5, -210, 7, 10);
+					const coatGradient = context.createLinearGradient(-18, -201, 18, -147);
+					coatGradient.addColorStop(0, "#c5d8c8"); coatGradient.addColorStop(.55, "#a6c1af"); coatGradient.addColorStop(1, "#829d92");
+					context.fillStyle = coatGradient;
+					context.beginPath(); context.moveTo(-11, -201); context.quadraticCurveTo(0, -207, 11, -201); context.lineTo(15, -159); context.quadraticCurveTo(0, -153, -15, -159); context.closePath(); context.fill();
+					context.beginPath(); context.moveTo(-10, -195); context.quadraticCurveTo(-20, -190, -20, -170); context.lineTo(-16, -162); context.lineTo(-9, -168); context.lineTo(-5, -190); context.closePath(); context.fill();
+					context.beginPath(); context.moveTo(10, -195); context.quadraticCurveTo(20, -190, 20, -170); context.lineTo(16, -162); context.lineTo(9, -168); context.lineTo(5, -190); context.closePath(); context.fill();
+					context.fillStyle = skinGradient; context.beginPath(); context.ellipse(-17, -160, 3.4, 4, 0, 0, Math.PI * 2); context.ellipse(17, -160, 3.4, 4, 0, 0, Math.PI * 2); context.fill();
+					context.fillStyle = "#f8eee0"; context.beginPath(); context.moveTo(-9, -200); context.lineTo(-2, -195); context.lineTo(0, -199); context.lineTo(3, -195); context.lineTo(10, -200); context.lineTo(5, -184); context.lineTo(-5, -184); context.closePath(); context.fill();
+					context.strokeStyle = "#d9b786"; context.lineWidth = 1.3; context.beginPath(); context.moveTo(-6, -197); context.lineTo(0, -190); context.lineTo(6, -197); context.stroke();
+					context.fillStyle = "#d9949c"; context.beginPath(); context.moveTo(-13, -160); context.quadraticCurveTo(0, -156, 13, -160); context.lineTo(13, -155); context.quadraticCurveTo(0, -151, -13, -155); context.closePath(); context.fill();
+					context.fillStyle = "#f0d195"; context.beginPath(); context.arc(0, -157.5, 2.2, 0, Math.PI * 2); context.fill();
+					const skirtGradient = context.createLinearGradient(-30, -155, 30, -3);
+					skirtGradient.addColorStop(0, "#c9d8e8"); skirtGradient.addColorStop(.55, "#b5c5dc"); skirtGradient.addColorStop(1, "#91a7c4");
+					context.fillStyle = skirtGradient;
+					context.beginPath(); context.moveTo(-13, -155); context.quadraticCurveTo(-18, -99, -34, -4); context.quadraticCurveTo(-14, 1, 0, -1); context.quadraticCurveTo(17, 1, 34, -4); context.quadraticCurveTo(18, -100, 13, -155); context.closePath(); context.fill();
+					context.strokeStyle = "rgba(103, 123, 151, .45)"; context.lineWidth = 1.5; context.beginPath(); context.moveTo(-10, -135); context.quadraticCurveTo(-17, -75, -24, -12); context.moveTo(7, -130); context.quadraticCurveTo(11, -72, 22, -12); context.moveTo(-2, -122); context.quadraticCurveTo(-1, -72, 0, -16); context.stroke();
+					context.strokeStyle = "#f0d195"; context.lineWidth = 1.5; context.beginPath(); context.moveTo(-30, -10); context.quadraticCurveTo(0, -4, 30, -10); context.stroke();
+					context.fillStyle = "#574a53"; context.beginPath(); context.ellipse(-9, -1, 8, 3, -.05, 0, Math.PI * 2); context.ellipse(10, -1, 8, 3, .05, 0, Math.PI * 2); context.fill();
+					context.restore();
+				};
+				const drawGrass = (x, y, size, color) => {
+					context.strokeStyle = color; context.lineWidth = 2 * size; context.lineCap = "round";
+					context.beginPath(); context.moveTo(x, y); context.quadraticCurveTo(x - 5 * size, y - 10 * size, x - 2 * size, y - 17 * size); context.moveTo(x, y); context.quadraticCurveTo(x + 4 * size, y - 12 * size, x + 7 * size, y - 18 * size); context.stroke();
+					context.fillStyle = "#e8aeb5"; context.beginPath(); context.arc(x + 3 * size, y - 20 * size, 3 * size, 0, Math.PI * 2); context.fill();
 				};
 
+				const sky = context.createLinearGradient(0, 0, 0, height);
+				sky.addColorStop(0, "#acd5ef"); sky.addColorStop(.48, "#d5e7f2"); sky.addColorStop(.73, "#f4ded8"); sky.addColorStop(1, "#e9dcc8");
+				context.fillStyle = sky; context.fillRect(0, 0, width, height);
+				const sunX = portrait ? 405 : 790;
+				const sunY = portrait ? 180 : 132;
+				context.fillStyle = "#fff0c8"; context.beginPath(); context.arc(sunX, sunY, portrait ? 28 : 39, 0, Math.PI * 2); context.fill();
+				drawCloud(portrait ? 125 : 185, portrait ? 175 : 116, portrait ? 1.3 : 1.25);
+				drawCloud(portrait ? 355 : 575, portrait ? 295 : 178, portrait ? 1 : .9);
+
 				if (portrait) {
-					rect(0, 0, width, height, "#a9dff0");
-					rect(0, 0, width, 124, "#b9e8f4");
-					rect(0, 124, width, 54, "#f5d6c6");
-					rect(130, 39, 14, 14, "#ffe29b"); rect(134, 35, 6, 22, "#ffe29b"); rect(126, 43, 22, 6, "#ffe29b");
-					cloud(17, 37, 1); cloud(66, 83, 1);
-					rect(0, 161, width, 54, "#c2c6a9");
-					rect(0, 184, width, 57, "#d2c594");
-					rect(0, 215, width, 105, "#c3b77f");
-					rect(0, 264, width, 56, "#aaa478");
-					pixelHill(-12, 151, 110, 22, "#afc9bd"); pixelHill(63, 144, 135, 32, "#9dbbb4");
-					for (const [fx, fy] of [[22, 203], [48, 256], [85, 188], [164, 246], [30, 293], [91, 287], [158, 305]]) {
-						rect(fx, fy, 2, 7, "#87936a"); rect(fx - 3, fy + 2, 8, 2, "#87936a");
-						rect(fx - 1, fy + 1, 4, 3, "#f3c6b8");
-					}
-					rect(29, 211, 31, 20, "#f7ecd8"); rect(34, 206, 21, 5, "#f7ecd8"); rect(25, 217, 39, 14, "#f7ecd8"); rect(43, 215, 6, 16, "#ce8f8e");
-					drawGirl(130, 222, 1);
+					fillPath("#b9c9df", () => { context.moveTo(0, 440); context.bezierCurveTo(90, 380, 150, 430, 250, 392); context.bezierCurveTo(360, 355, 440, 410, 540, 365); context.lineTo(540, 665); context.lineTo(0, 665); context.closePath(); });
+					fillPath("#c9d5c4", () => { context.moveTo(0, 515); context.bezierCurveTo(125, 455, 205, 545, 330, 480); context.bezierCurveTo(410, 445, 474, 477, 540, 456); context.lineTo(540, 960); context.lineTo(0, 960); context.closePath(); });
+					fillPath("#e8d7b3", () => { context.moveTo(0, 625); context.bezierCurveTo(118, 580, 190, 643, 290, 604); context.bezierCurveTo(380, 572, 450, 640, 540, 585); context.lineTo(540, 960); context.lineTo(0, 960); context.closePath(); });
+					fillPath("#b5dce8", () => { context.moveTo(347, 489); context.bezierCurveTo(300, 555, 414, 601, 365, 670); context.bezierCurveTo(325, 731, 404, 762, 423, 812); context.lineTo(493, 960); context.lineTo(540, 960); context.lineTo(455, 807); context.bezierCurveTo(426, 748, 379, 722, 415, 674); context.bezierCurveTo(473, 597, 352, 554, 410, 489); context.closePath(); });
+					fillPath("rgba(255,255,255,.55)", () => { context.moveTo(380, 503); context.bezierCurveTo(338, 554, 437, 607, 390, 670); context.strokeStyle = "rgba(255,255,255,.52)"; context.lineWidth = 4; context.stroke(); });
+					drawGer(105, 675, .88); drawShagaiTable(268, 755, .82); drawNaadam(452, 712, .82);
+					for (const [x, y, s] of [[30, 840, .8], [115, 905, 1], [190, 680, .7], [340, 900, .8], [500, 835, 1]]) drawGrass(x, y, s, "#879f79");
+					drawGirl(worldState.active ? worldState.playerX : 220, 852, .8);
 					return;
 				}
 
-				rect(0, 0, width, height, "#a9dff0");
-				rect(0, 0, width, 78, "#b9e8f4");
-				rect(0, 78, width, 35, "#f5d6c6");
-				rect(249, 21, 13, 13, "#ffe29b"); rect(253, 17, 5, 21, "#ffe29b"); rect(245, 25, 21, 5, "#ffe29b");
-				cloud(27, 29, 1); cloud(80, 49, 1); cloud(274, 55, 1);
-				rect(0, 103, 320, 25, "#c1c6a9");
-				rect(0, 113, 320, 30, "#d2c594");
-				rect(0, 136, 320, 44, "#c3b77f");
-				rect(0, 154, 320, 26, "#aaa478");
-				pixelHill(-18, 99, 164, 24, "#afc8c0"); pixelHill(80, 95, 155, 30, "#a2c3bd"); pixelHill(214, 101, 138, 23, "#98bbb7");
-				for (const [fx, fy] of [[16, 123], [42, 151], [71, 132], [97, 160], [151, 129], [177, 149], [246, 143], [306, 159]]) {
-					rect(fx, fy, 2, 7, "#87936a"); rect(fx - 3, fy + 2, 8, 2, "#87936a");
-					rect(fx - 1, fy + 1, 4, 3, "#f3c6b8");
-				}
-				rect(275, 108, 25, 16, "#f7ecd8"); rect(279, 103, 17, 5, "#f7ecd8");
-				rect(271, 113, 33, 11, "#f7ecd8"); rect(285, 111, 5, 13, "#ce8f8e");
-				drawGirl(208, 91, 1);
+				fillPath("#bac9df", () => { context.moveTo(0, 318); context.bezierCurveTo(160, 250, 245, 318, 376, 276); context.bezierCurveTo(530, 225, 637, 308, 765, 260); context.bezierCurveTo(845, 231, 901, 254, 960, 229); context.lineTo(960, 450); context.lineTo(0, 450); context.closePath(); });
+				fillPath("#c4d6c3", () => { context.moveTo(0, 357); context.bezierCurveTo(150, 294, 250, 372, 385, 331); context.bezierCurveTo(539, 285, 635, 362, 786, 320); context.bezierCurveTo(853, 300, 905, 329, 960, 302); context.lineTo(960, 540); context.lineTo(0, 540); context.closePath(); });
+				fillPath("#e5d6b3", () => { context.moveTo(0, 405); context.bezierCurveTo(160, 352, 249, 426, 402, 392); context.bezierCurveTo(585, 352, 676, 420, 817, 378); context.bezierCurveTo(876, 361, 915, 388, 960, 366); context.lineTo(960, 540); context.lineTo(0, 540); context.closePath(); });
+				fillPath("#a8d7e4", () => { context.moveTo(680, 340); context.bezierCurveTo(637, 386, 714, 417, 760, 430); context.bezierCurveTo(810, 445, 787, 480, 818, 540); context.lineTo(932, 540); context.bezierCurveTo(892, 479, 917, 449, 859, 414); context.bezierCurveTo(800, 380, 720, 378, 761, 340); context.closePath(); });
+				context.strokeStyle = "rgba(255,255,255,.62)"; context.lineWidth = 5; context.beginPath(); context.moveTo(709, 350); context.bezierCurveTo(673, 390, 742, 417, 791, 434); context.stroke();
+				drawNaadam(165, 405, .8); drawShagaiTable(425, 448, .82); drawGer(816, 400, 1.05);
+				for (const [x, y, s] of [[40, 495, .7], [111, 453, .6], [264, 491, .8], [347, 511, .6], [496, 492, .7], [730, 493, .8], [905, 480, .65]]) drawGrass(x, y, s, "#8a9e77");
+				drawGirl(worldState.active ? worldState.playerX : 600, 477, .82);
 			}
 
 			drawLandscape();
 			window.addEventListener("resize", drawLandscape);
 
 			const settingsDialog = document.querySelector("#settingsDialog");
-			const journeyScreen = document.querySelector("#journeyScreen");
 			const homeMenu = document.querySelector("#homeMenu");
+			const worldUi = document.querySelector("#worldUi");
+			const interactionLayer = document.querySelector("#interactionLayer");
 			const menuButtons = [...homeMenu.querySelectorAll("button")];
+			const landmarkInfo = {
+				ger: {
+					name: "Family ger", title: "A home that travels", action: "Talk with Naraa",
+					intro: "A family is preparing tea outside their ger. Say hello and ask how the home is made.",
+					fact: "A ger is built around a wooden lattice frame and covered with felt. Its portable design suits families who move with their herds."
+				},
+				shagai: {
+					name: "Shagai table", title: "Cast the shagai", action: "Cast the pieces",
+					intro: "Sheep and goat ankle bones become small game pieces. Try a cast and see which animal side lands up.",
+					fact: "The four sides are traditionally associated with horse, camel, sheep, and goat."
+				},
+				naadam: {
+					name: "Naadam grounds", title: "Festival day", action: "Join the celebration",
+					intro: "People are gathering for Naadam. Step into the grounds and learn what brings the community together.",
+					fact: "Naadam celebrates wrestling, horse racing, and archery, alongside music, food, and community gatherings."
+				}
+			};
+			const getLandmarks = () => matchMedia("(max-width: 640px)").matches
+				? [{ id: "ger", x: 105 }, { id: "shagai", x: 268 }, { id: "naadam", x: 452 }]
+				: [{ id: "naadam", x: 165 }, { id: "shagai", x: 425 }, { id: "ger", x: 816 }];
 
-			function openJourney(isNewGame) {
-				document.querySelector("#journeyChapter").textContent = "The Eastern Steppe";
-				document.querySelector("#journeyTitle").textContent = isNewGame ? "A new trail" : "The trail begins";
-				document.querySelector("#journeyText").textContent = isNewGame
-					? "A fresh start beneath the endless sky. Choose your path and let the wind carry you onward."
-					: "A wide sky, a steady horse, and a thousand miles of open country. Your story is waiting out there.";
-				document.querySelector("#rideButton").hidden = false;
-				homeMenu.hidden = true;
-				journeyScreen.hidden = false;
-				document.querySelector("#returnButton").focus();
+			function nearbyLandmark() {
+				const landmarks = getLandmarks();
+				const nearest = landmarks.reduce((best, item) => Math.abs(item.x - worldState.playerX) < Math.abs(best.x - worldState.playerX) ? item : best, landmarks[0]);
+				const threshold = matchMedia("(max-width: 640px)").matches ? 54 : 68;
+				return Math.abs(nearest.x - worldState.playerX) <= threshold ? nearest : null;
 			}
 
-			function closeJourney() {
-				journeyScreen.hidden = true;
+			function updateWorldUi() {
+				const nearby = nearbyLandmark();
+				document.querySelector("#placeName").textContent = nearby ? landmarkInfo[nearby.id].name : "Open meadow";
+				document.querySelector("#discoveryCount").textContent = `${worldState.discoveries.size} / 3`;
+				const interactButton = document.querySelector("#interactButton");
+				interactButton.disabled = !nearby;
+				interactButton.textContent = nearby ? "Interact · E" : "Move closer";
+				document.querySelector("#worldMessage").textContent = nearby
+					? `You are near ${landmarkInfo[nearby.id].name}. Press E to explore.`
+					: "Walk around the meadow to find a ger, a shagai table, and the Naadam grounds.";
+			}
+
+			function startWorld(isNewGame) {
+				if (isNewGame || !worldState.active) {
+					worldState.playerX = matchMedia("(max-width: 640px)").matches ? 268 : 510;
+					worldState.shagaiCasts = 0;
+					if (isNewGame) worldState.discoveries.clear();
+				}
+				worldState.active = true;
+				document.body.classList.add("world-active");
+				homeMenu.hidden = true;
+				worldUi.hidden = false;
+				updateWorldUi();
+				drawLandscape();
+				document.querySelector("#walkLeft").focus();
+			}
+
+			function leaveWorld() {
+				worldState.active = false;
+				interactionLayer.hidden = true;
+				worldUi.hidden = true;
+				document.body.classList.remove("world-active");
 				homeMenu.hidden = false;
+				drawLandscape();
 				document.querySelector("#startButton").focus();
 			}
 
-			document.querySelector("#startButton").addEventListener("click", () => openJourney(false));
-			document.querySelector("#newGameButton").addEventListener("click", () => openJourney(true));
+			function walk(direction) {
+				if (!worldState.active || !interactionLayer.hidden) return;
+				const portrait = matchMedia("(max-width: 640px)").matches;
+				const minX = portrait ? 32 : 36;
+				const maxX = portrait ? 505 : 924;
+				worldState.playerX = Math.max(minX, Math.min(maxX, worldState.playerX + direction * (portrait ? 18 : 24)));
+				updateWorldUi();
+				drawLandscape();
+			}
+
+			function openInteraction() {
+				const nearby = nearbyLandmark();
+				if (!nearby) return;
+				worldState.interaction = nearby.id;
+				const info = landmarkInfo[nearby.id];
+				document.querySelector("#interactionTitle").textContent = info.title;
+				document.querySelector("#interactionText").textContent = info.intro;
+				document.querySelector("#interactionResult").hidden = true;
+				const activityButton = document.querySelector("#activityButton");
+				activityButton.textContent = info.action;
+				activityButton.hidden = false;
+				interactionLayer.hidden = false;
+				document.querySelector("#closeInteraction").focus();
+			}
+
+			function doActivity() {
+				const id = worldState.interaction;
+				const info = landmarkInfo[id];
+				if (!info) return;
+				let result = info.fact;
+				if (id === "shagai") {
+					const side = ["horse", "camel", "sheep", "goat"][Math.floor(Math.random() * 4)];
+					worldState.shagaiCasts += 1;
+					result = `Your piece lands on ${side}. ${info.fact}`;
+					document.querySelector("#activityButton").textContent = "Cast again";
+				}
+				worldState.discoveries.add(id);
+				document.querySelector("#interactionResult").textContent = result;
+				document.querySelector("#interactionResult").hidden = false;
+				updateWorldUi();
+			}
+
+			function openJournal() {
+				worldState.interaction = null;
+				document.querySelector("#interactionTitle").textContent = "Field journal";
+				const notes = [...worldState.discoveries].map(id => `${landmarkInfo[id].name}: ${landmarkInfo[id].fact}`);
+				document.querySelector("#interactionText").textContent = notes.length ? notes.join(" ") : "Your journal is empty. Visit the ger, shagai table, and Naadam grounds to fill it.";
+				document.querySelector("#interactionResult").hidden = true;
+				document.querySelector("#activityButton").hidden = true;
+				interactionLayer.hidden = false;
+				document.querySelector("#closeInteraction").focus();
+			}
+
+			function closeInteraction() {
+				interactionLayer.hidden = true;
+				document.querySelector("#activityButton").hidden = false;
+				document.querySelector("#interactButton").focus();
+			}
+
+			document.querySelector("#startButton").addEventListener("click", () => startWorld(false));
+			document.querySelector("#newGameButton").addEventListener("click", () => startWorld(true));
 			document.querySelector("#settingsButton").addEventListener("click", () => {
 				settingsDialog.hidden = false;
 				document.querySelector("#closeSettings").focus();
@@ -410,20 +648,32 @@
 				settingsDialog.hidden = true;
 				document.querySelector("#settingsButton").focus();
 			});
-			document.querySelector("#returnButton").addEventListener("click", closeJourney);
-			document.querySelector("#rideButton").addEventListener("click", () => {
-				document.querySelector("#journeyChapter").textContent = "Day 1 · The open grassland";
-				document.querySelector("#journeyTitle").textContent = "The world awaits";
-				document.querySelector("#journeyText").textContent = "You set out across the grassland. This is the beginning of your Mongolian adventure.";
-				document.querySelector("#rideButton").hidden = true;
-			});
+			document.querySelector("#leaveWorld").addEventListener("click", leaveWorld);
+			document.querySelector("#walkLeft").addEventListener("click", () => walk(-1));
+			document.querySelector("#walkRight").addEventListener("click", () => walk(1));
+			document.querySelector("#interactButton").addEventListener("click", openInteraction);
+			document.querySelector("#openJournal").addEventListener("click", openJournal);
+			document.querySelector("#closeInteraction").addEventListener("click", closeInteraction);
+			document.querySelector("#activityButton").addEventListener("click", doActivity);
 
 			document.addEventListener("keydown", (event) => {
-				if (!journeyScreen.hidden || !settingsDialog.hidden) {
+				if (!settingsDialog.hidden) {
 					if (event.key === "Escape") {
 						settingsDialog.hidden = true;
-						closeJourney();
+						document.querySelector("#settingsButton").focus();
 					}
+					return;
+				}
+				if (worldState.active) {
+					if (!interactionLayer.hidden) {
+						if (event.key === "Escape") closeInteraction();
+						return;
+					}
+					if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") { event.preventDefault(); walk(-1); }
+					if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") { event.preventDefault(); walk(1); }
+					if (event.key.toLowerCase() === "e") openInteraction();
+					if (event.key.toLowerCase() === "j") openJournal();
+					if (event.key === "Escape") leaveWorld();
 					return;
 				}
 				if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -434,11 +684,8 @@
 					menuButtons[nextIndex].focus();
 					return;
 				}
-				if (event.key === "Enter") {
-					if (homeMenu.contains(document.activeElement)) document.activeElement.click();
-					else openJourney(false);
-				}
-				if (event.key.toLowerCase() === "n") openJourney(true);
+				if (event.key === "Enter" && homeMenu.contains(document.activeElement)) document.activeElement.click();
+				if (event.key.toLowerCase() === "n") startWorld(true);
 				if (event.key.toLowerCase() === "s") {
 					settingsDialog.hidden = false;
 					document.querySelector("#closeSettings").focus();
