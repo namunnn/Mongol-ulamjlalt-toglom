@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#183c36">
+	<title>Ger Days — A Mongolian Culture Game</title>
+	<style>
+		:root {
+			color-scheme: light;
+			--ink: #223b35;
+			--muted: #718179;
+			--paper: #f5f0e2;
+			--white: #fffdf6;
+			--green: #24574a;
+			--green-light: #dce8d7;
+			--red: #bd493b;
+			--gold: #d5a348;
+			--line: #ded8c6;
+			--pixel: "Courier New", monospace;
+			--body: "Trebuchet MS", "Lucida Sans Unicode", sans-serif;
+		}
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			min-height: 100vh;
+			background:
+				radial-gradient(ellipse at 9% 0%, rgba(201, 222, 194, .68), transparent 34rem),
+				repeating-linear-gradient(0deg, transparent 0 7px, rgba(52, 89, 68, .025) 7px 8px),
+				var(--paper);
+			color: var(--ink);
+			font: 14px/1.45 var(--body);
+		}
+		button { color: inherit; font: inherit; }
+		.shell { max-width: 1330px; margin: auto; padding: 0 42px 38px; }
+		.topbar {
+			min-height: 76px; display: flex; align-items: center; justify-content: space-between;
+			gap: 20px; border-bottom: 1px solid rgba(34, 59, 53, .16);
+		}
+		.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+		.brand-mark {
+			width: 35px; height: 35px; display: grid; place-items: center; border: 2px solid var(--green);
+			background: var(--green); color: #fff8df; font: bold 15px var(--pixel); box-shadow: 3px 3px 0 var(--gold);
+		}
+		.brand-name { font: bold 17px var(--pixel); letter-spacing: 1px; }
+		.brand-kicker { color: var(--muted); font: 10px var(--pixel); letter-spacing: 1.4px; }
+		.top-actions { display: flex; align-items: center; gap: 10px; }
+		.day-chip, .save-button, .sound-button {
+			height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+			border: 1px solid var(--line); background: rgba(255,253,246,.72); font: 11px var(--pixel);
+		}
+		.day-chip { padding: 0 12px; color: var(--muted); }
+		.day-chip b { color: var(--red); }
+		.sound-button { width: 38px; cursor: pointer; font-size: 15px; }
+		.save-button { padding: 0 15px; background: var(--green); border-color: var(--green); color: var(--white); cursor: pointer; }
+		.save-button:hover, .sound-button:hover { transform: translateY(-1px); }
+		main { padding-top: 30px; }
+		.intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+		.eyebrow { margin: 0 0 5px; color: var(--red); font: 10px var(--pixel); letter-spacing: 2px; text-transform: uppercase; }
+		h1 { margin: 0; font: bold clamp(25px, 3vw, 36px)/1.15 var(--pixel); letter-spacing: -1.5px; }
+		.intro-copy { max-width: 330px; margin: 0 0 2px; color: var(--muted); font-size: 12px; }
+		.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 17px; align-items: stretch; }
+		.stage {
+			position: relative; min-height: 574px; overflow: hidden; border: 1px solid #c8c0aa;
+			background: #d9cba9; box-shadow: 5px 5px 0 rgba(53, 74, 57, .15);
+			animation: arrive .48s steps(6, end) both;
+		}
+		@keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+		.stage-topline { position: absolute; z-index: 2; top: 16px; left: 18px; right: 18px; display: flex; justify-content: space-between; pointer-events: none; }
+		.scene-label, .weather { padding: 7px 9px; background: rgba(255,253,246,.86); font: 10px var(--pixel); }
+		.scene-label { color: var(--green); letter-spacing: .5px; }
+		.weather { color: var(--muted); }
+		#scene { display: block; width: 100%; height: 100%; min-height: 574px; image-rendering: pixelated; }
+		#avatar { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+		.scene-caption { position: absolute; z-index: 2; bottom: 14px; left: 15px; padding: 6px 9px; background: rgba(255,253,246,.88); color: var(--muted); font: 9px var(--pixel); }
+		.side-panel { min-height: 574px; padding: 18px 19px 16px; border: 1px solid var(--line); background: var(--white); box-shadow: 5px 5px 0 rgba(53, 74, 57, .1); }
+		.panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+		.panel-heading h2 { margin: 0; font: bold 19px var(--pixel); }
+		.panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+		.level { color: var(--gold); font: bold 12px var(--pixel); white-space: nowrap; }
+		.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); margin-bottom: 15px; }
+		.tab {
+			position: relative; min-height: 40px; border: 0; background: transparent; color: var(--muted);
+			cursor: pointer; font: 10px var(--pixel); text-transform: uppercase;
+		}
+		.tab[aria-selected="true"] { color: var(--green); font-weight: bold; }
+		.tab[aria-selected="true"]::after { position: absolute; right: 5px; bottom: -1px; left: 5px; height: 3px; background: var(--red); content: ""; }
+		.controls { min-height: 358px; }
+		.group { margin-bottom: 15px; }
+		.group-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; color: var(--ink); font: 10px var(--pixel); text-transform: uppercase; letter-spacing: .6px; }
+		.group-title small { color: var(--muted); font: 9px var(--body); text-transform: none; letter-spacing: 0; }
+		.choice-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+		.choice {
+			min-height: 53px; padding: 7px 5px; border: 1px solid var(--line); background: #fffdf8;
+			cursor: pointer; font-size: 10px; line-height: 1.25; transition: background .12s, border-color .12s;
+		}
+		.choice:hover { border-color: #9baa89; }
+		.choice[aria-pressed="true"] { border: 2px solid var(--green); padding: 6px 4px; background: #eff4e8; }
+		.swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+		.custom-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+		.custom-colors label { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border: 1px solid var(--line); background: #fffdf8; font-size: 10px; }
+		.custom-colors input { width: 30px; height: 28px; padding: 1px; border: 0; background: transparent; cursor: pointer; }
+		.swatch {
+			width: 28px; height: 28px; position: relative; border: 2px solid rgba(34,59,53,.13); border-radius: 50%;
+			cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.32);
+		}
+		.swatch[aria-pressed="true"] { outline: 2px solid var(--green); outline-offset: 2px; }
+		.range-control { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; align-items: center; margin: 9px 0; font-size: 10px; }
+		.range-control output { color: var(--muted); font: 10px var(--pixel); }
+		.range-control input { grid-column: 1 / -1; width: 100%; height: 18px; margin: 0; accent-color: var(--green); }
+		.swatch:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+		.toggle-list { display: grid; gap: 4px; }
+		.toggle-row { display: flex; align-items: center; justify-content: space-between; min-height: 34px; border-bottom: 1px solid #eee9dc; font-size: 11px; }
+		.toggle-row input { width: 16px; height: 16px; accent-color: var(--green); }
+		.culture-note { min-height: 59px; display: flex; align-items: center; gap: 12px; margin-top: 13px; padding: 10px 11px; background: #eef2e7; border-left: 3px solid var(--gold); }
+		.note-icon { font: 16px var(--pixel); color: var(--red); }
+		.culture-note p { margin: 0; color: #53675b; font-size: 10px; line-height: 1.45; }
+		.culture-note strong { color: var(--ink); }
+		.bottom-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 18px; }
+		.progress-copy { display: flex; align-items: center; gap: 11px; color: var(--muted); font: 10px var(--pixel); }
+		.progress-track { width: min(170px, 24vw); height: 7px; background: #e2ddcf; }
+		.progress-track span { display: block; width: 20%; height: 100%; background: var(--green); transition: width .25s; }
+		.etiquette-button { min-height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 15px; border: 1px solid var(--red); background: var(--red); color: white; cursor: pointer; font: 10px var(--pixel); }
+		.etiquette-button:hover { background: #a63e33; }
+		.modal-backdrop { position: fixed; z-index: 5; inset: 0; display: none; place-items: center; padding: 16px; background: rgba(22,39,34,.58); }
+		.modal-backdrop.open { display: grid; }
+		.modal { width: min(440px,100%); padding: 24px; border: 2px solid var(--green); background: var(--white); box-shadow: 8px 8px 0 rgba(213,163,72,.72); }
+		.modal h2 { margin: 0 0 7px; font: bold 20px var(--pixel); }
+		.modal p { color: var(--muted); font-size: 12px; }
+		.answers { display: grid; gap: 8px; margin-top: 17px; }
+		.answer { min-height: 43px; padding: 9px 12px; border: 1px solid var(--line); background: #fffdf8; text-align: left; cursor: pointer; font-size: 11px; }
+		.answer:hover { border-color: var(--green); background: #eff4e8; }
+		.answer:disabled { cursor: default; opacity: .8; }
+		.feedback { min-height: 21px; margin-bottom: 0; color: var(--green) !important; font-weight: bold; }
+		.title-screen {
+			position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 22px;
+			background:
+				radial-gradient(ellipse at 50% 17%, rgba(213, 163, 72, .24), transparent 34%),
+				repeating-linear-gradient(135deg, transparent 0 18px, rgba(255,255,255,.025) 18px 20px),
+				rgba(24, 60, 54, .82);
+			backdrop-filter: blur(2px);
+		}
+		.title-screen.closed { display: none; }
+		.title-screen::before { position: absolute; inset: 12px; border: 1px solid rgba(239, 213, 151, .48); content: ""; pointer-events: none; }
+		.title-panel {
+			position: relative; width: min(510px, 100%); padding: 32px 38px 30px; border: 2px solid var(--gold);
+			background: var(--paper); text-align: center; box-shadow: 9px 9px 0 rgba(17, 40, 35, .48);
+			animation: arrive .48s steps(6, end) both;
+		}
+		.title-mark { width: 49px; height: 49px; display: grid; place-items: center; margin: 0 auto 15px; border: 2px solid var(--green); background: var(--green); color: #fff8df; font: bold 22px var(--pixel); box-shadow: 4px 4px 0 var(--gold); }
+		.title-panel .eyebrow { margin-bottom: 8px; }
+		.title-panel h1 { color: var(--ink); font-size: clamp(38px, 9vw, 54px); line-height: 1; letter-spacing: 1px; }
+		.title-panel h1 span { color: var(--red); }
+		.title-copy { max-width: 355px; margin: 12px auto 23px; color: var(--muted); font-size: 12px; }
+		.gender-prompt { margin: 0 0 9px; color: var(--ink); font: 10px var(--pixel); letter-spacing: 1px; text-transform: uppercase; }
+		.gender-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+		.gender-option { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 5px; border: 1px solid var(--line); background: var(--white); cursor: pointer; font-size: 11px; }
+		.gender-option:hover { border-color: #9baa89; }
+		.gender-option[aria-pressed="true"] { border: 2px solid var(--green); padding: 7px 4px; background: var(--green-light); color: var(--green); font-weight: bold; }
+		.gender-mark { color: var(--red); font: 10px var(--pixel); }
+		.title-start { width: 100%; min-height: 49px; display: flex; align-items: center; justify-content: space-between; margin-top: 17px; padding: 0 16px; border: 0; background: var(--red); color: white; cursor: pointer; font: bold 11px var(--pixel); letter-spacing: .5px; }
+		.title-start:hover { background: #a63e33; }
+		.title-footnote { margin: 13px 0 0; color: var(--muted); font: 9px var(--pixel); }
+		body.title-open { overflow: hidden; }
+		@media (max-width: 900px) {
+			.shell { padding-right: 22px; padding-left: 22px; }
+			.workspace { grid-template-columns: minmax(0, 1fr) 330px; }
+			.stage, #scene { min-height: 530px; }
+			.side-panel { padding-right: 14px; padding-left: 14px; }
+		}
+		@media (max-width: 700px) {
+			.shell { padding: 0 14px 26px; }
+			.topbar { min-height: 64px; }
+			.day-chip { display: none; }
+			main { padding-top: 22px; }
+			.intro { align-items: start; flex-direction: column; gap: 8px; margin-bottom: 15px; }
+			.intro-copy { max-width: 470px; }
+			.workspace { grid-template-columns: 1fr; gap: 12px; }
+			.stage, #scene { min-height: min(105vw, 540px); }
+			.side-panel { min-height: 0; padding: 16px; }
+			.controls { min-height: 300px; }
+			.bottom-row { grid-template-columns: 1fr; }
+			.etiquette-button { justify-content: center; }
+			.progress-track { width: 34vw; }
+		}
+		@media (max-width: 380px) {
+			.brand-kicker { font-size: 8px; }
+			.brand-name { font-size: 15px; }
+			.save-button { padding: 0 9px; }
+			.side-panel { padding: 14px 11px; }
+			.title-panel { padding: 26px 19px 22px; }
+			.gender-option { flex-direction: column; gap: 3px; font-size: 10px; }
+		}
+		@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+	</style>
+</head>
+<body class="title-open">
+	<div class="shell">
+		<header class="topbar">
+			<a class="brand" href="#" aria-label="Ger Days home">
+				<span class="brand-mark" aria-hidden="true">ᠭ</span>
+				<span><span class="brand-name">GER DAYS</span><br><span class="brand-kicker">A LITTLE WORLD ON THE STEPPE</span></span>
+			</a>
+			<div class="top-actions">
+				<span class="day-chip">DAY <b>01</b> &nbsp;·&nbsp; SPRING</span>
+				<button class="sound-button" id="soundButton" aria-label="Toggle ambient sound" title="Toggle ambient sound">♫</button>
+				<button class="save-button" id="saveButton">SAVE LOOK</button>
+			</div>
+		</header>
+		<main>
+			<div class="intro">
+				<div><p class="eyebrow">A steppe-side story</p><h1>Your ger, your way.</h1></div>
+				<p class="intro-copy">Get ready for a visit, make a home your own, and discover small traditions of Mongolian hospitality.</p>
+			</div>
+			<div class="workspace">
+				<section class="stage" aria-label="Your character inside a Mongolian ger">
+					<div class="stage-topline"><span class="scene-label" id="sceneLabel">HOME · THE FAMILY GER</span><span class="weather">☀ &nbsp; CLEAR SKIES</span></div>
+					<canvas id="scene" width="480" height="560" aria-label="Pixel-art character and decorated ger"></canvas>
+					<svg id="avatar" viewBox="0 0 480 560" role="img" aria-label="Anime-style character in a Mongolian deel"></svg>
+					<span class="scene-caption">A WARM WELCOME IN THE OPEN STEPPE</span>
+				</section>
+				<section class="side-panel" aria-label="Customization">
+					<div class="panel-heading">
+						<div><h2 id="panelTitle">The outfit</h2><p id="panelSubtitle">Choose something special for your guest.</p></div>
+						<span class="level" id="starCount" aria-label="Tradition stars">★ 00</span>
+					</div>
+					<div class="tabs" role="tablist" aria-label="Customization categories">
+						<button class="tab" role="tab" id="tabOutfit" aria-selected="true" aria-controls="controls" data-tab="outfit">Outfit</button>
+						<button class="tab" role="tab" id="tabFace" aria-selected="false" aria-controls="controls" data-tab="face">Face</button>
+						<button class="tab" role="tab" id="tabGer" aria-selected="false" aria-controls="controls" data-tab="ger">My ger</button>
+					</div>
+					<div class="controls" id="controls" role="tabpanel" aria-live="polite"></div>
+					<aside class="culture-note"><span class="note-icon" aria-hidden="true">✳</span><p id="cultureNote"><strong>A little context</strong><br>A deel is a traditional robe worn by Mongolians across generations.</p></aside>
+				</section>
+			</div>
+			<div class="bottom-row">
+				<div class="progress-copy"><span id="progressText">VISIT PREP 01 / 05</span><span class="progress-track" aria-hidden="true"><span id="progressFill"></span></span></div>
+				<button class="etiquette-button" id="etiquetteButton"><span aria-hidden="true">✦</span> A MOMENT OF ETIQUETTE <span aria-hidden="true">→</span></button>
+			</div>
+		</main>
+	</div>
+	<section class="title-screen" id="titleScreen" aria-label="Ger Days title screen">
+		<div class="title-panel">
+			<span class="title-mark" aria-hidden="true">ᠭ</span>
+			<p class="eyebrow">A steppe-side story</p>
+			<h1>GER <span>DAYS</span></h1>
+			<p class="title-copy">A little world on the steppe. Create your character, prepare a warm welcome, and make a ger your own.</p>
+			<p class="gender-prompt">Who will you be today?</p>
+			<div class="gender-options" id="titleGenderOptions" role="group" aria-label="Choose your character's gender">
+				<button class="gender-option" data-gender="girl" aria-pressed="true"><span class="gender-mark">01</span>Girl</button>
+				<button class="gender-option" data-gender="boy" aria-pressed="false"><span class="gender-mark">02</span>Boy</button>
+				<button class="gender-option" data-gender="nonbinary" aria-pressed="false"><span class="gender-mark">03</span>Non-binary</button>
+			</div>
+			<button class="title-start" id="startGame">BEGIN YOUR DAY <span aria-hidden="true">→</span></button>
+			<p class="title-footnote">A GAME ABOUT HOME, HOSPITALITY & TRADITION</p>
+		</div>
+	</section>
+	<div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+		<div class="modal">
+			<p class="eyebrow">A guest has arrived</p>
+			<h2 id="quizTitle">How will you welcome them?</h2>
+			<p>They offer you a small bowl of milk tea. What is a thoughtful way to receive it?</p>
+			<div class="answers" id="answers">
+				<button class="answer" data-correct="false">Reach across the hearth with one hand.</button>
+				<button class="answer" data-correct="true">Accept it with your right hand, supporting your elbow.</button>
+				<button class="answer" data-correct="false">Step over the threshold to take it outside.</button>
+			</div>
+			<p class="feedback" id="quizFeedback" aria-live="polite"></p>
+		</div>
+	</div>
+	<script>
+		const canvas = document.querySelector("#scene");
+		const ctx = canvas.getContext("2d");
+		ctx.imageSmoothingEnabled = false;
+		const state = {
+			tab: "outfit", outfit: 0, cloth: 0, hat: 0, boots: true,
+			gender: "girl", skin: 0, hair: 0, makeup: 0, lip: 0, gerPalette: 0, rug: 0, decor: 0,
+			fabric: "#267b70", trimColor: "#edcf8f", cut: 1, embroidery: 0,
+			faceShape: 1, faceWidth: 50, eyeSize: 64, eyeSpacing: 50, noseSize: 45, mouthWidth: 50,
+			hairColor: 0, eyeColor: 0, brow: 0, height: 50, shoulder: 50, waist: 50, hips: 50, legLength: 50,
+			stars: 0, completed: false, sound: false
+		};
+		const outfits = ["Everyday deel", "Festive deel", "Winter deel"];
+		const outfitColors = ["#267b70", "#bd493b", "#365b83", "#ac7040", "#574a72"];
+		const trimColors = ["#edcf8f", "#f2eee0", "#bd493b", "#4d7890", "#d28a53"];
+		const skinTones = ["#f6d5b5", "#e4b38f", "#bf8968", "#94634b"];
+		const hairColors = ["#29221f", "#51382b", "#9b6940", "#d8b27a", "#b44b40", "#d8d0c0"];
+		const eyeColors = ["#554333", "#416d58", "#456d9a", "#77619a", "#22272d"];
+		const browColors = ["#342820", "#684633", "#aa7952"];
+		const makeupColors = ["#c85b59", "#ab5567", "#d27a55", "#8e4f63"];
+		const gerPalettes = ["#b44737", "#2e7165", "#b58738", "#596b8c"];
+		const tabCopy = {
+			outfit: ["The outfit", "Choose something special for your guest."],
+			face: ["The finishing touches", "A few little details, made yours."],
+			ger: ["Make it a home", "Set the scene for a generous welcome."]
+		};
+
+		function group(title, content, hint = "") {
+			return `<section class="group"><div class="group-title">${title}<small>${hint}</small></div>${content}</section>`;
+		}
+		function choiceButtons(values, selected, key) {
+			return `<div class="choice-row">${values.map((label, index) => `<button class="choice" data-key="${key}" data-value="${index}" aria-pressed="${selected === index}">${label}</button>`).join("")}</div>`;
+		}
+		function genderChoices() {
+			return `<div class="gender-options">${[["girl", "Girl"], ["boy", "Boy"], ["nonbinary", "Non-binary"]].map(([value, label], index) => `<button class="gender-option" data-gender="${value}" aria-pressed="${state.gender === value}"><span class="gender-mark">0${index + 1}</span>${label}</button>`).join("")}</div>`;
+		}
+		function swatchButtons(colors, selected, key, labels = []) {
+			return `<div class="swatches">${colors.map((color, index) => `<button class="swatch" data-key="${key}" data-value="${index}" aria-label="${labels[index] || `Color ${index + 1}`}" title="${labels[index] || `Color ${index + 1}`}" aria-pressed="${selected === index}" style="background:${color}"></button>`).join("")}</div>`;
+		}
+		function toggle(label, key, checked) {
+			return `<label class="toggle-row">${label}<input type="checkbox" data-key="${key}" ${checked ? "checked" : ""}></label>`;
+		}
+		function customColorControls() {
+			return `<div class="custom-colors"><label>Fabric<input type="color" data-color-key="fabric" value="${state.fabric}" aria-label="Custom fabric color"></label><label>Trim<input type="color" data-color-key="trimColor" value="${state.trimColor}" aria-label="Custom trim color"></label></div>`;
+		}
+		function rangeControl(label, key, value, min = 0, max = 100) {
+			return `<label class="range-control"><span>${label}</span><output for="range-${key}">${value}</output><input id="range-${key}" type="range" min="${min}" max="${max}" value="${value}" data-range-key="${key}" aria-label="${label}"></label>`;
+		}
+		function renderControls() {
+			let html = "";
+			if (state.tab === "outfit") {
+				html += group("The deel", choiceButtons(outfits, state.outfit, "outfit"), "traditional robe");
+				html += group("Cloth color", swatchButtons(outfitColors, state.cloth, "cloth", ["Teal", "Crimson", "Blue", "Ochre", "Plum"]));
+				html += group("Make it yours", customColorControls(), "choose both colors");
+				html += group("Deel cut", choiceButtons(["Fitted", "Classic", "Flowing"], state.cut, "cut"));
+				html += group("Embroidery", choiceButtons(["Diamond", "Sun knot", "Wave"], state.embroidery, "embroidery"));
+				html += group("Finishing pieces", choiceButtons(["No hat", "Traditional hat", "Fur-trimmed hat"], state.hat, "hat"));
+				html += `<div class="toggle-list">${toggle("Add embroidered gutal", "boots", state.boots)}</div>`;
+				document.querySelector("#cultureNote").innerHTML = "<strong>A little context</strong><br>A deel is a traditional robe worn by Mongolians across generations. Its cut keeps the wearer warm on the steppe.";
+			} else if (state.tab === "face") {
+				html += group("Complexion", swatchButtons(skinTones, state.skin, "skin", ["Light warm", "Golden", "Deep warm", "Rich brown"]));
+				html += group("Face shape", choiceButtons(["Soft oval", "Heart", "Round"], state.faceShape, "faceShape"));
+				html += group("Face proportions", rangeControl("Face width", "faceWidth", state.faceWidth) + rangeControl("Eye size", "eyeSize", state.eyeSize) + rangeControl("Eye spacing", "eyeSpacing", state.eyeSpacing) + rangeControl("Nose size", "noseSize", state.noseSize) + rangeControl("Mouth width", "mouthWidth", state.mouthWidth));
+				html += group("Eye color", swatchButtons(eyeColors, state.eyeColor, "eyeColor", ["Brown", "Hazel green", "Blue", "Violet", "Near black"]));
+				html += group("Hair style", choiceButtons(["Long braid", "Short and neat", "Bun with pins"], state.hair, "hair"));
+				html += group("Hair color", swatchButtons(hairColors, state.hairColor, "hairColor", ["Black", "Dark brown", "Chestnut", "Honey", "Copper", "Silver"]));
+				html += group("Brows", choiceButtons(["Soft", "Arched", "Bold"], state.brow, "brow"));
+				html += group("Makeup", choiceButtons(["Natural", "Soft rose", "Berry tint"], state.makeup, "makeup"), "subtle by design");
+				html += group("Lip color", swatchButtons(makeupColors, state.lip, "lip", ["Rose", "Berry", "Coral", "Plum"]));
+				html += group("Character gender", genderChoices(), "your look is yours");
+				html += group("Body proportions", rangeControl("Height", "height", state.height) + rangeControl("Shoulder width", "shoulder", state.shoulder) + rangeControl("Waist", "waist", state.waist) + rangeControl("Hip width", "hips", state.hips) + rangeControl("Leg length", "legLength", state.legLength));
+				document.querySelector("#cultureNote").innerHTML = "<strong>Your character, your story</strong><br>Mix and match details to make a character that feels like you.";
+			} else {
+				html += group("Interior colors", swatchButtons(gerPalettes, state.gerPalette, "gerPalette", ["Crimson", "Teal", "Ochre", "Indigo"]));
+				html += group("Floor covering", choiceButtons(["Felt rug", "Patterned rug", "Festival rug"], state.rug, "rug"));
+				html += group("Wall decoration", choiceButtons(["Ornament", "Sun pattern", "Knotwork"], state.decor, "decor"));
+				html += `<div class="toggle-list">${toggle("Set out the carved chest", "chest", true)}${toggle("Light the hearth", "hearth", true)}</div>`;
+				document.querySelector("#cultureNote").innerHTML = "<strong>A ger is arranged with care</strong><br>The hearth is central to home life. Guests traditionally avoid stepping on the threshold.";
+			}
+			document.querySelector("#controls").innerHTML = html;
+			document.querySelectorAll(".tab").forEach(button => button.setAttribute("aria-selected", String(button.dataset.tab === state.tab)));
+			document.querySelector("#panelTitle").textContent = tabCopy[state.tab][0];
+			document.querySelector("#panelSubtitle").textContent = tabCopy[state.tab][1];
+			document.querySelectorAll("[data-key]").forEach(control => {
+				if (control.type === "checkbox") {
+					control.addEventListener("change", () => { state[control.dataset.key] = control.checked; drawScene(); });
+				} else {
+					control.addEventListener("click", () => {
+						const key = control.dataset.key;
+						state[key] = Number(control.dataset.value);
+						if (key === "cloth") state.fabric = outfitColors[state.cloth];
+						renderControls(); drawScene();
+					});
+				}
+			});
+		}
+
+		function rect(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+		function path(points, color) {
+			ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+			points.slice(1).forEach(point => ctx.lineTo(point[0], point[1])); ctx.closePath(); ctx.fill();
+		}
+		function adjustColor(hex, amount) {
+			const channels = [1, 3, 5].map(start => Math.max(0, Math.min(255, parseInt(hex.slice(start, start + 2), 16) + amount)));
+			return `#${channels.map(channel => channel.toString(16).padStart(2, "0")).join("")}`;
+		}
+		function drawScene() {
+			const palette = gerPalettes[state.gerPalette];
+			const dark = palette === "#b44737" ? "#762e2b" : palette === "#2e7165" ? "#194b45" : palette === "#b58738" ? "#725523" : "#38455f";
+			rect(0, 0, 480, 560, "#cbb98e");
+			rect(0, 0, 480, 53, "#b9cbb2");
+			rect(0, 53, 480, 15, "#d8c99e");
+			rect(0, 68, 480, 326, "#eee4c9");
+			rect(0, 394, 480, 166, "#a97950");
+			rect(0, 394, 480, 10, "#d0a46e");
+			for (let x = 0; x < 480; x += 16) {
+				rect(x, 68, 2, 326, x % 32 === 0 ? "rgba(137,103,63,.12)" : "rgba(255,248,218,.35)");
+			}
+			rect(24, 82, 432, 7, "#8c643e"); rect(29, 89, 422, 3, "#d7bd85");
+			for (let x = 28; x < 450; x += 18) {
+				rect(x, 91, 2, 303, "#aa8155");
+				rect(x + 7, 91, 2, 303, "#dfc99a");
+			}
+			for (let y = 110; y < 390; y += 22) {
+				for (let x = 28; x < 450; x += 18) {
+					rect(x, y, 10, 2, "#936942"); rect(x + 8, y + 11, 10, 2, "#936942");
+				}
+			}
+			// Roof poles converge toward the crown ring of the ger.
+			for (let i = 0; i < 17; i++) {
+				const x = 9 + i * 29;
+				ctx.strokeStyle = i % 2 ? "#876441" : "#a17a4d"; ctx.lineWidth = 3;
+				ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(240, 104); ctx.stroke();
+			}
+			rect(208, 12, 64, 15, "#a64535"); rect(218, 27, 44, 8, "#ead5a3");
+			for (let i = 0; i < 6; i++) rect(213 + i * 10, 16, 5, 6, i % 2 ? "#efd49a" : "#355f52");
+			// A low lattice window and a decorated panel bring the interior to life.
+			rect(31, 135, 90, 92, "#9d5739"); rect(37, 141, 78, 80, "#dfa766");
+			rect(42, 146, 68, 70, "#8aa38a"); rect(74, 146, 4, 70, "#e2cb98"); rect(42, 179, 68, 4, "#e2cb98");
+			rect(359, 127, 88, 123, dark); rect(366, 135, 74, 107, palette);
+			for (let i = 0; i < 5; i++) {
+				rect(376 + i * 12, 145, 3, 83, "#edcf8f"); rect(370, 152 + i * 17, 66, 3, "#edcf8f");
+			}
+			if (state.decor === 1) {
+				rect(397, 158, 12, 12, "#edcf8f"); rect(385, 170, 36, 5, "#edcf8f"); rect(397, 176, 12, 24, "#edcf8f");
+			} else if (state.decor === 2) {
+				for (let i = 0; i < 3; i++) { rect(378 + i * 20, 160, 10, 5, "#edcf8f"); rect(383 + i * 20, 165, 5, 35, "#edcf8f"); rect(378 + i * 20, 200, 10, 5, "#edcf8f"); }
+			} else {
+				rect(385, 157, 36, 4, "#edcf8f"); rect(401, 161, 4, 42, "#edcf8f"); rect(390, 169, 26, 4, "#edcf8f"); rect(393, 185, 20, 4, "#edcf8f");
+			}
+			rect(0, 350, 480, 45, "#d9c89d"); rect(0, 350, 480, 5, "#b29261");
+			// Rug: layered borders and a woven, repeating center motif.
+			rect(88, 411, 304, 102, dark); rect(94, 417, 292, 90, palette);
+			rect(103, 425, 274, 74, "#d9b671"); rect(109, 431, 262, 62, dark);
+			rect(115, 437, 250, 50, palette);
+			const motif = state.rug === 1 ? "#f0d7a1" : state.rug === 2 ? "#e5bd71" : "#dfc28a";
+			for (let i = 0; i < 8; i++) {
+				const x = 127 + i * 31;
+				rect(x, 447, 11, 6, motif); rect(x + 5, 440, 6, 20, motif); rect(x, 460, 17, 5, motif);
+				if (state.rug === 2) rect(x + 2, 472, 8, 6, "#f0d7a1");
+			}
+			// Family chest and a little kettle beside the hearth.
+			rect(19, 303, 88, 51, "#80533c"); rect(24, 297, 78, 12, "#ad7947"); rect(26, 314, 75, 35, "#a26743");
+			rect(31, 321, 64, 4, "#e1ba72"); rect(60, 321, 5, 19, "#e1ba72"); rect(48, 330, 29, 3, "#e1ba72");
+			rect(391, 342, 64, 12, "#87563c"); rect(397, 353, 5, 37, "#684732"); rect(446, 353, 5, 37, "#684732");
+			rect(406, 320, 27, 21, "#b2a08a"); rect(411, 314, 17, 8, "#ccb99d"); rect(415, 307, 7, 8, "#d5a348");
+			if (document.querySelector('[data-key="hearth"]')?.checked !== false) {
+				rect(210, 347, 60, 38, "#68544a"); rect(218, 343, 44, 10, "#baa285");
+				rect(228, 336, 25, 12, "#e19843"); rect(235, 326, 12, 16, "#f0c56f"); rect(239, 321, 5, 12, "#fff0ae");
+			}
+			if (document.querySelector('[data-key="chest"]')?.checked === false) rect(12, 290, 111, 76, "#eee4c9");
+			drawCharacter();
+			rect(0, 0, 8, 560, "rgba(62,60,44,.08)"); rect(472, 0, 8, 560, "rgba(62,60,44,.08)");
+		}
+
+		function drawPixelCharacterLegacy() {
+			const skin = skinTones[state.skin];
+			const skinShade = ["#d8a57e", "#bc805d", "#92583f", "#65402f"][state.skin];
+			const skinLight = ["#ffe5ca", "#f2c9a7", "#d9a17c", "#b47f61"][state.skin];
+			const hair = hairColors[0];
+			const hairLight = hairColors[1];
+			const cloth = state.fabric;
+			const clothDark = adjustColor(state.fabric, -52);
+			const clothLight = adjustColor(state.fabric, 48);
+			const bodyProfile = state.gender === "girl"
+				? { shoulder: 29, waist: 17, hip: 33, stance: 14 }
+				: state.gender === "boy"
+					? { shoulder: 37, waist: 25, hip: 29, stance: 17 }
+					: { shoulder: 32, waist: 21, hip: 31, stance: 15 };
+			const shoulderLeft = 240 - bodyProfile.shoulder;
+			const shoulderRight = 240 + bodyProfile.shoulder;
+			const waistLeft = 240 - bodyProfile.waist;
+			const waistRight = 240 + bodyProfile.waist;
+			const hipLeft = 240 - bodyProfile.hip;
+			const hipRight = 240 + bodyProfile.hip;
+
+			ctx.fillStyle = "rgba(68,53,37,.2)";
+			ctx.beginPath(); ctx.ellipse(240, 502, 68, 8, 0, 0, Math.PI * 2); ctx.fill();
+			ctx.save(); ctx.translate(240, 170); ctx.scale(.78, .42); ctx.translate(-240, -170);
+			if (state.hair === 2) {
+				path([[216, 142], [214, 122], [226, 109], [250, 109], [264, 122], [262, 145]], hair);
+				path([[224, 120], [226, 104], [239, 94], [254, 102], [260, 118], [250, 129], [232, 129]], hair);
+				rect(237, 101, 5, 15, hairLight); rect(259, 126, 8, 4, "#d5a348");
+			} else {
+				path([[198, 185], [198, 148], [206, 126], [223, 114], [250, 112], [271, 123], [281, 145], [281, 224], [273, 274], [260, 286], [249, 272], [231, 284], [216, 271], [203, 246]], hair);
+			}
+			if (state.hair === 0) {
+				path([[202, 220], [216, 220], [216, 284], [209, 301], [199, 296], [196, 279]], hair);
+				path([[265, 218], [278, 218], [283, 276], [278, 297], [267, 302], [262, 285]], hair);
+				for (let y = 234; y < 289; y += 12) {
+					rect(200 + (y % 2) * 3, y, 12, 3, hairLight); rect(268 - (y % 2) * 2, y + 5, 10, 3, hairLight);
+				}
+			} else if (state.hair === 2) {
+				path([[202, 204], [215, 202], [216, 268], [210, 283], [199, 277]], hair);
+				path([[266, 202], [280, 207], [280, 274], [271, 285], [262, 270]], hair);
+			}
+
+			ctx.restore();
+			ctx.save();
+			const hemWidth = [54, 68, 86][state.cut];
+			const hemLeft = 240 - hemWidth / 2;
+			const hemRight = 240 + hemWidth / 2;
+			const legLeft = 240 - bodyProfile.stance;
+			const legRight = 240 + bodyProfile.stance;
+			ctx.fillStyle = clothDark; ctx.beginPath(); ctx.moveTo(legLeft - 11, 417);
+			ctx.bezierCurveTo(legLeft - 13, 436, legLeft - 10, 450, legLeft - 8, 468);
+			ctx.quadraticCurveTo(legLeft, 474, legLeft + 9, 468);
+			ctx.bezierCurveTo(legLeft + 10, 450, legLeft + 12, 435, legLeft + 11, 417); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = clothDark; ctx.beginPath(); ctx.moveTo(legRight - 11, 417);
+			ctx.bezierCurveTo(legRight - 12, 435, legRight - 10, 450, legRight - 9, 468);
+			ctx.quadraticCurveTo(legRight, 474, legRight + 9, 468);
+			ctx.bezierCurveTo(legRight + 10, 450, legRight + 13, 436, legRight + 11, 417); ctx.closePath(); ctx.fill();
+			path([[legLeft - 19, 466], [legLeft + 10, 466], [legLeft + 13, 479], [legLeft + 6, 489], [legLeft - 22, 489], [legLeft - 26, 480]], "#302d2b");
+			path([[legRight - 11, 466], [legRight + 18, 466], [legRight + 24, 480], [legRight + 19, 489], [legRight - 10, 489]], "#302d2b");
+			if (state.boots) {
+				rect(legLeft - 22, 470, 34, 6, state.trimColor); rect(legRight - 11, 470, 31, 6, state.trimColor);
+				rect(legLeft - 17, 471, 6, 3, "#fff0c8"); rect(legRight - 6, 471, 6, 3, "#fff0c8");
+			}
+			const robeGradient = ctx.createLinearGradient(185, 225, 294, 426);
+			robeGradient.addColorStop(0, clothLight); robeGradient.addColorStop(.42, cloth); robeGradient.addColorStop(1, clothDark);
+			ctx.fillStyle = skinShade; ctx.beginPath(); ctx.moveTo(232, 194);
+			ctx.quadraticCurveTo(240, 192, 248, 194); ctx.lineTo(251, 214); ctx.quadraticCurveTo(240, 220, 229, 214); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = skinLight; ctx.beginPath(); ctx.moveTo(235, 196); ctx.quadraticCurveTo(240, 195, 245, 196);
+			ctx.lineTo(247, 211); ctx.quadraticCurveTo(240, 215, 233, 211); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = clothDark; ctx.beginPath(); ctx.moveTo(shoulderLeft, 239);
+			ctx.bezierCurveTo(shoulderLeft - 16, 241, shoulderLeft - 23, 254, shoulderLeft - 27, 273);
+			ctx.quadraticCurveTo(shoulderLeft - 30, 290, 180, 310); ctx.quadraticCurveTo(176, 333, 183, 349);
+			ctx.quadraticCurveTo(187, 358, 198, 359); ctx.quadraticCurveTo(206, 354, 205, 344);
+			ctx.lineTo(204, 314); ctx.quadraticCurveTo(205, 292, shoulderLeft + 11, 270);
+			ctx.quadraticCurveTo(shoulderLeft + 18, 251, shoulderLeft + 8, 243); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = robeGradient; ctx.beginPath(); ctx.moveTo(shoulderLeft + 4, 246);
+			ctx.quadraticCurveTo(shoulderLeft - 14, 253, shoulderLeft - 22, 279); ctx.quadraticCurveTo(183, 320, 188, 341);
+			ctx.quadraticCurveTo(192, 347, 199, 347); ctx.lineTo(199, 313);
+			ctx.quadraticCurveTo(201, 290, shoulderLeft + 13, 269); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = clothDark; ctx.beginPath(); ctx.moveTo(shoulderRight, 239);
+			ctx.bezierCurveTo(shoulderRight + 16, 241, shoulderRight + 23, 254, shoulderRight + 27, 273);
+			ctx.quadraticCurveTo(shoulderRight + 30, 290, 300, 310); ctx.quadraticCurveTo(304, 333, 297, 349);
+			ctx.quadraticCurveTo(293, 358, 282, 359); ctx.quadraticCurveTo(274, 354, 275, 344);
+			ctx.lineTo(276, 314); ctx.quadraticCurveTo(275, 292, shoulderRight - 11, 270);
+			ctx.quadraticCurveTo(shoulderRight - 18, 251, shoulderRight - 8, 243); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = robeGradient; ctx.beginPath(); ctx.moveTo(shoulderRight - 4, 246);
+			ctx.quadraticCurveTo(shoulderRight + 14, 253, shoulderRight + 22, 279); ctx.quadraticCurveTo(297, 320, 292, 341);
+			ctx.quadraticCurveTo(288, 347, 281, 347); ctx.lineTo(281, 313);
+			ctx.quadraticCurveTo(279, 290, shoulderRight - 13, 269); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = skinShade; ctx.beginPath(); ctx.moveTo(188, 350); ctx.quadraticCurveTo(195, 353, 201, 350);
+			ctx.lineTo(201, 369); ctx.quadraticCurveTo(196, 377, 188, 371); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = skinLight; ctx.fillRect(191, 356, 6, 14);
+			ctx.fillStyle = skinShade; ctx.beginPath(); ctx.moveTo(279, 350); ctx.quadraticCurveTo(285, 353, 292, 350);
+			ctx.lineTo(292, 371); ctx.quadraticCurveTo(284, 377, 279, 369); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = skinLight; ctx.fillRect(283, 356, 6, 14);
+			ctx.fillStyle = clothDark; ctx.beginPath(); ctx.moveTo(shoulderLeft, 239);
+			ctx.quadraticCurveTo(226, 226, 240, 224); ctx.quadraticCurveTo(254, 226, shoulderRight, 239);
+			ctx.bezierCurveTo(shoulderRight + 8, 260, shoulderRight + 3, 294, waistRight, 322);
+			ctx.quadraticCurveTo(waistRight + 2, 341, hipRight, 356); ctx.quadraticCurveTo(hemRight, 387, hemRight, 420);
+			ctx.lineTo(hemLeft, 420); ctx.quadraticCurveTo(hemLeft, 387, hipLeft, 356);
+			ctx.quadraticCurveTo(waistLeft - 2, 341, waistLeft, 322);
+			ctx.bezierCurveTo(shoulderLeft - 3, 294, shoulderLeft - 8, 260, shoulderLeft, 239); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = robeGradient; ctx.beginPath(); ctx.moveTo(shoulderLeft + 5, 241);
+			ctx.quadraticCurveTo(228, 232, 240, 231); ctx.quadraticCurveTo(252, 232, shoulderRight - 5, 241);
+			ctx.bezierCurveTo(shoulderRight + 1, 263, shoulderRight - 2, 294, waistRight - 3, 322);
+			ctx.quadraticCurveTo(waistRight, 341, hipRight - 4, 353); ctx.quadraticCurveTo(hemRight - 5, 387, hemRight - 5, 414);
+			ctx.lineTo(hemLeft + 5, 414); ctx.quadraticCurveTo(hemLeft + 5, 387, hipLeft + 4, 353);
+			ctx.quadraticCurveTo(waistLeft, 341, waistLeft + 3, 322);
+			ctx.bezierCurveTo(shoulderLeft + 2, 294, shoulderLeft - 1, 263, shoulderLeft + 5, 241); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = clothLight; ctx.beginPath(); ctx.moveTo(shoulderLeft + 7, 246);
+			ctx.quadraticCurveTo(229, 239, 238, 251); ctx.bezierCurveTo(229, 276, 226, 298, waistLeft + 5, 319);
+			ctx.quadraticCurveTo(hipLeft + 8, 336, hipLeft + 4, 354); ctx.lineTo(hemLeft + 12, 406);
+			ctx.quadraticCurveTo(hemLeft + 8, 365, hipLeft + 12, 350);
+			ctx.quadraticCurveTo(waistLeft + 7, 321, 225, 300); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = clothDark; ctx.beginPath(); ctx.moveTo(242, 250); ctx.quadraticCurveTo(253, 237, shoulderRight - 7, 241);
+			ctx.quadraticCurveTo(shoulderRight + 3, 275, waistRight - 5, 321); ctx.quadraticCurveTo(hipRight - 5, 346, hemRight - 13, 405);
+			ctx.quadraticCurveTo(hemRight - 16, 369, hipRight - 11, 350); ctx.quadraticCurveTo(waistRight - 7, 321, 252, 278); ctx.closePath(); ctx.fill();
+			ctx.strokeStyle = state.trimColor; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+			ctx.beginPath(); ctx.moveTo(shoulderLeft + 7, 243); ctx.quadraticCurveTo(226, 251, 234, 265); ctx.lineTo(waistLeft + 4, 306); ctx.stroke();
+			ctx.beginPath(); ctx.moveTo(shoulderRight - 7, 243); ctx.quadraticCurveTo(254, 251, 246, 265); ctx.lineTo(waistRight - 4, 306); ctx.stroke();
+			ctx.strokeStyle = clothLight; ctx.lineWidth = 2;
+			ctx.beginPath(); ctx.moveTo(shoulderRight - 12, 247); ctx.quadraticCurveTo(260, 254, 252, 270); ctx.lineTo(waistRight - 8, 297); ctx.stroke();
+			path([[188, 342], [202, 342], [204, 351], [198, 359], [186, 356]], state.trimColor);
+			path([[278, 342], [292, 342], [294, 356], [282, 359], [276, 351]], state.trimColor);
+			rect(239, 265, 2, 49, state.trimColor);
+			for (let y = 266; y < 313; y += 9) rect(237, y, 6, 5, "#fff0c8");
+			rect(221, 318, 38, 11, clothDark); rect(222, 320, 36, 6, state.trimColor);
+			path([[240, 318], [247, 323], [240, 328], [233, 323]], "#f7e2a8");
+			path([[240, 329], [255, 332], [259, 382], [240, 397], [221, 382], [225, 332]], clothDark);
+			path([[240, 333], [251, 336], [254, 378], [240, 390], [226, 378], [229, 336]], cloth);
+			if (state.embroidery === 0) {
+				for (let y = 341; y < 378; y += 12) {
+					path([[240, y], [246, y + 6], [240, y + 12], [234, y + 6]], state.trimColor);
+					path([[240, y + 4], [242, y + 6], [240, y + 8], [238, y + 6]], clothDark);
+				}
+			} else if (state.embroidery === 1) {
+				for (let y = 344; y < 379; y += 15) {
+					ctx.strokeStyle = state.trimColor; ctx.lineWidth = 2;
+					ctx.beginPath(); ctx.moveTo(240, y - 5); ctx.lineTo(240, y + 5); ctx.moveTo(235, y); ctx.lineTo(245, y); ctx.stroke();
+					ctx.fillStyle = state.trimColor; ctx.beginPath(); ctx.arc(240, y, 3, 0, Math.PI * 2); ctx.fill();
+				}
+			} else {
+				ctx.strokeStyle = state.trimColor; ctx.lineWidth = 2;
+				for (let y = 342; y < 382; y += 10) {
+					ctx.beginPath(); ctx.moveTo(229, y); ctx.lineTo(235, y + 5); ctx.lineTo(241, y); ctx.lineTo(247, y + 5); ctx.lineTo(253, y); ctx.stroke();
+				}
+			}
+			ctx.strokeStyle = state.trimColor; ctx.lineWidth = 3;
+			ctx.beginPath(); ctx.moveTo(hemLeft + 6, 408); ctx.quadraticCurveTo(240, 414, hemRight - 6, 408); ctx.stroke();
+			for (let x = hemLeft + 12; x < hemRight - 8; x += 12) rect(x, 409, 3, 3, state.trimColor);
+			if (state.outfit === 2) {
+				rect(187, 339, 13, 5, "#ebe0c3"); rect(280, 339, 13, 5, "#ebe0c3");
+				rect(217, 232, 47, 5, "#ebe0c3");
+			}
+			ctx.restore();
+
+			ctx.save(); ctx.translate(240, 170); ctx.scale(.78, .42); ctx.translate(-240, -170);
+			path([[200, 169], [195, 164], [197, 151], [207, 147], [211, 157], [209, 179]], skinShade);
+			path([[272, 169], [276, 164], [274, 151], [266, 147], [263, 157], [265, 179]], skinShade);
+			path([[205, 153], [215, 137], [228, 131], [255, 132], [267, 142], [273, 160], [270, 200], [263, 221], [250, 234], [228, 233], [214, 222], [207, 203]], skinShade);
+			path([[210, 153], [219, 140], [230, 136], [253, 137], [263, 146], [268, 161], [265, 197], [258, 215], [248, 225], [229, 225], [217, 216], [212, 200]], skin);
+			path([[216, 158], [223, 146], [229, 143], [229, 205], [222, 214], [216, 201]], skinLight);
+			rect(261, 161, 5, 37, skinShade);
+			// A soft fringe frames the face while leaving the eyes clear.
+			if (state.hair === 1) {
+				path([[198, 165], [199, 144], [211, 126], [228, 117], [251, 119], [270, 132], [280, 151], [275, 164], [265, 157], [259, 145], [246, 152], [234, 145], [221, 158], [212, 172], [205, 177]], hair);
+				rect(219, 129, 5, 12, hairLight); rect(253, 128, 5, 9, hairLight);
+			} else {
+				path([[198, 166], [199, 145], [210, 127], [227, 117], [251, 119], [269, 131], [279, 150], [274, 161], [264, 153], [257, 142], [246, 148], [233, 141], [220, 153], [211, 169], [204, 177]], hair);
+				rect(218, 129, 5, 13, hairLight); rect(252, 127, 5, 9, hairLight);
+			}
+			if (state.hat > 0) {
+				path([[204, 140], [210, 129], [270, 129], [276, 140], [269, 148], [211, 148]], "#7b382e");
+				path([[215, 132], [222, 116], [257, 116], [266, 132]], "#a34937");
+				rect(211, 138, 58, 4, "#e0bd72"); rect(229, 121, 24, 4, "#e0bd72");
+				if (state.hat === 2) { rect(217, 114, 48, 5, "#ebe0c3"); rect(225, 109, 32, 5, "#fff5dc"); }
+				rect(237, 119, 8, 9, "#355e51");
+			}
+
+			// Bright eyes, soft cheeks and a small smile keep the portrait warm and expressive.
+			rect(218, 175, 18, 3, hair); rect(247, 175, 18, 3, hair);
+			rect(220, 180, 14, 9, "#fff5e4"); rect(249, 180, 14, 9, "#fff5e4");
+			rect(225, 181, 7, 8, "#49352f"); rect(253, 181, 7, 8, "#49352f");
+			rect(227, 181, 3, 4, "#fffdf6"); rect(255, 181, 3, 4, "#fffdf6");
+			rect(216, 179, 4, 2, hair); rect(234, 180, 3, 2, hair);
+			rect(249, 180, 3, 2, hair); rect(263, 179, 4, 2, hair);
+			rect(220, 197, 13, 8, "rgba(217,111,105,.17)"); rect(250, 197, 13, 8, "rgba(217,111,105,.17)");
+			if (state.makeup > 0) {
+				rect(218, 196, 17, 7, state.makeup === 1 ? "rgba(195,83,91,.28)" : "rgba(166,61,83,.38)");
+				rect(249, 196, 17, 7, state.makeup === 1 ? "rgba(195,83,91,.28)" : "rgba(166,61,83,.38)");
+			}
+			rect(238, 188, 4, 15, skinShade); rect(241, 188, 3, 12, skinLight);
+			rect(235, 213, 12, 4, makeupColors[state.lip]); rect(238, 217, 7, 3, makeupColors[state.lip]);
+			rect(232, 222, 20, 2, skinShade); rect(236, 225, 12, 2, skinLight);
+			if (state.hat === 0 && state.hair === 2) {
+				rect(227, 103, 5, 3, hairLight); rect(251, 104, 5, 3, hairLight);
+			}
+			rect(201, 168, 4, 7, "#d9ae5d"); rect(275, 168, 4, 7, "#d9ae5d");
+			ctx.restore();
+		}
+
+		function drawCharacter() {
+			const svg = document.querySelector("#avatar");
+			if (!svg) return;
+			const skin = skinTones[state.skin];
+			const hair = hairColors[state.hairColor];
+			const eyes = eyeColors[state.eyeColor];
+			const brows = browColors[state.brow];
+			const garment = state.fabric;
+			const trim = state.trimColor;
+			const profile = state.gender === "girl"
+				? { shoulder: 30, waist: 25, hip: 33, stance: 14 }
+				: state.gender === "boy"
+					? { shoulder: 35, waist: 29, hip: 32, stance: 16 }
+					: { shoulder: 32, waist: 27, hip: 33, stance: 15 };
+			const shoulder = profile.shoulder + (state.shoulder - 50) * .1;
+			const waist = Math.max(19, profile.waist + (state.waist - 50) * .09);
+			const hips = profile.hip + (state.hips - 50) * .09;
+			const hemWidth = [74, 90, 112][state.cut];
+			const hemLeft = 240 - hemWidth / 2;
+			const hemRight = 240 + hemWidth / 2;
+			const heightScale = .94 + state.height * .0012;
+			const legScale = .92 + state.legLength * .0016;
+			const faceScale = .88 + state.faceWidth * .0024;
+			const eyeScale = .68 + state.eyeSize * .006;
+			const eyeGap = 25 + (state.eyeSpacing - 50) * .12;
+			const noseScale = .7 + state.noseSize * .006;
+			const mouthScale = .72 + state.mouthWidth * .0056;
+			const facePaths = [
+				"M240 113 C260 113 274 128 274 148 C274 173 260 189 240 190 C220 189 206 173 206 148 C206 128 220 113 240 113 Z",
+				"M240 113 C261 113 274 129 273 149 C272 168 260 179 240 192 C220 179 208 168 207 149 C206 129 219 113 240 113 Z",
+				"M240 111 C262 111 277 129 277 150 C277 173 262 190 240 190 C218 190 203 173 203 150 C203 129 218 111 240 111 Z"
+			];
+			const face = facePaths[state.faceShape];
+			const eyesMarkup = [-eyeGap / 2, eyeGap / 2].map(offset => `
+				<g transform="translate(${240 + offset} 0) scale(${eyeScale} 1)">
+					<path d="M-12 145 Q0 132 12 145 Q10 160 0 161 Q-10 160 -12 145Z" fill="#fff9f0"/>
+					<ellipse cx="0" cy="148" rx="5.9" ry="9" fill="url(#iris)"/>
+					<ellipse cx="0" cy="149" rx="2.6" ry="5.5" fill="#252329"/>
+					<ellipse cx="-1.6" cy="145" rx="1.7" ry="2.6" fill="#fffdf8"/>
+					<circle cx="2.4" cy="152" r="1.2" fill="#fffdf8" opacity=".8"/>
+					<path d="M-13 145 Q0 132 13 145" fill="none" stroke="${brows}" stroke-width="2.8" stroke-linecap="round"/>
+					<path d="M-12 143 L-15 140 M-9 140 L-11 137 M9 140 L11 137 M12 143 L15 140" stroke="#34261f" stroke-width="1.2" stroke-linecap="round"/>
+				</g>`).join("");
+			const browsMarkup = state.brow === 1
+				? `<path d="M216 136 Q226 130 234 136 M246 136 Q255 130 264 136" fill="none" stroke="${brows}" stroke-width="2.4" stroke-linecap="round"/>`
+				: state.brow === 2
+					? `<path d="M215 137 Q225 131 235 135 M245 135 Q255 131 265 137" fill="none" stroke="${brows}" stroke-width="3.5" stroke-linecap="round"/>`
+					: `<path d="M216 137 Q226 133 235 137 M245 137 Q254 133 264 137" fill="none" stroke="${brows}" stroke-width="2" stroke-linecap="round"/>`;
+			const fringe = state.hair === 1
+				? `<path d="M204 142 C199 117 214 98 239 97 C265 97 282 115 277 144 L265 139 Q254 145 247 137 Q237 147 228 139 Q218 146 211 151Z" fill="url(#hair)"/><path d="M221 108 Q224 126 215 145 M247 102 Q250 121 242 139 M263 108 Q266 127 261 140" fill="none" stroke="${adjustColor(hair, 34)}" stroke-width="2.2" opacity=".75"/>`
+				: `<path d="M203 145 C198 117 215 98 239 97 C264 97 281 115 277 145 Q270 139 267 128 Q256 139 249 134 Q240 144 232 135 Q220 144 214 151Z" fill="url(#hair)"/><path d="M218 105 Q222 125 213 143 M240 100 Q244 122 236 138 M259 104 Q266 123 260 139" fill="none" stroke="${adjustColor(hair, 34)}" stroke-width="2.2" opacity=".75"/>`;
+			const hairBack = state.hair === 1
+				? `<path d="M204 145 Q199 119 213 104 Q223 94 240 96 Q266 95 277 116 Q284 131 278 167 L272 192 Q267 201 262 188 L262 145 L216 145 L216 188 Q210 201 205 190Z" fill="url(#hair)"/>`
+				: `<path d="M202 151 Q196 120 213 103 Q225 92 241 95 Q264 93 277 112 Q286 131 279 182 L274 230 Q270 242 264 229 L262 152 L218 152 L216 229 Q210 242 204 230Z" fill="url(#hair)"/>`;
+			const braids = state.hair === 0
+				? `<path d="M208 181 C194 203 198 220 204 235 C196 247 202 260 210 267 C204 277 211 288 221 289 C229 285 225 273 218 267 C227 254 220 244 213 237 C221 222 215 207 212 194Z" fill="url(#hair)" stroke="${adjustColor(hair, -24)}" stroke-width="1.4"/><path d="M271 181 C285 203 281 220 275 235 C283 247 277 260 269 267 C275 277 268 288 258 289 C250 285 254 273 261 267 C252 254 259 244 266 237 C258 222 264 207 267 194Z" fill="url(#hair)" stroke="${adjustColor(hair, -24)}" stroke-width="1.4"/><path d="M205 222 Q212 216 218 222 M204 250 Q212 244 220 250 M262 222 Q268 216 276 222 M260 250 Q268 244 276 250" fill="none" stroke="${adjustColor(hair, 32)}" stroke-width="2"/>`
+				: state.hair === 2
+					? `<circle cx="240" cy="99" r="17" fill="url(#hair)"/><path d="M224 97 Q240 87 254 99 M226 103 Q240 94 252 103" fill="none" stroke="${adjustColor(hair, 36)}" stroke-width="2"/><path d="M207 157 Q200 183 211 205 M273 157 Q280 183 269 205" fill="none" stroke="${adjustColor(hair, 22)}" stroke-width="3"/>`
+					: `<path d="M207 154 Q199 179 205 199 M273 154 Q281 179 275 199" fill="none" stroke="${adjustColor(hair, 24)}" stroke-width="3"/>`;
+			const embroidery = state.embroidery === 0
+				? Array.from({ length: 5 }, (_, i) => { const y = 344 + i * 10; return `<path d="M240 ${y - 4} l5 4 -5 4 -5 -4Z" fill="${trim}"/><circle cx="240" cy="${y}" r="1.5" fill="${clothDark}"/>`; }).join("")
+				: state.embroidery === 1
+					? Array.from({ length: 4 }, (_, i) => { const y = 345 + i * 12; return `<g fill="${trim}"><circle cx="240" cy="${y - 3}" r="2.4"/><circle cx="236" cy="${y + 1}" r="2.4"/><circle cx="244" cy="${y + 1}" r="2.4"/><circle cx="240" cy="${y + 5}" r="2.4"/></g>`; }).join("")
+					: `<path d="M230 343 q10 8 20 0 t20 0 M230 356 q10 8 20 0 t20 0 M230 369 q10 8 20 0 t20 0 M230 382 q10 8 20 0 t20 0" fill="none" stroke="${trim}" stroke-width="2.5"/>`;
+			const mouth = 7 + state.mouthWidth * .09;
+			const legTop = 419 - (state.legLength - 50) * .18;
+			const eyeMakeup = state.makeup === 0 ? "none" : state.makeup === 1 ? "rgba(193,89,101,.36)" : "rgba(155,57,79,.52)";
+			const hat = state.hat > 0 ? `<path d="M205 112 Q240 103 275 112 L270 120 Q240 126 210 120Z" fill="#843d35"/><path d="M218 112 L224 94 Q240 89 256 94 L263 112Z" fill="#a84e40"/><path d="M211 115 Q240 123 269 115" fill="none" stroke="${trim}" stroke-width="3"/>${state.hat === 2 ? `<path d="M220 95 Q240 80 260 95 L256 100 Q240 92 224 100Z" fill="#f2eee0"/>` : ""}<circle cx="240" cy="101" r="4" fill="#4c7561"/>` : "";
+			const sleeveAndTorso = `
+				<g transform="translate(0 210) scale(1 ${heightScale}) translate(0 -210)">
+					<path d="M${240 - shoulder} 225 C${224 - shoulder * .38} 231 204 258 195 291 C190 310 187 329 191 348 Q198 357 207 350 L216 319 C218 294 226 267 238 249Z" fill="url(#robe)" stroke="${clothDark}" stroke-width="2"/>
+					<path d="M${240 + shoulder} 225 C${256 + shoulder * .38} 231 276 258 285 291 C290 310 293 329 289 348 Q282 357 273 350 L264 319 C262 294 254 267 242 249Z" fill="url(#robe)" stroke="${clothDark}" stroke-width="2"/>
+					<path d="M190 341 Q199 347 209 342 L206 354 Q197 359 190 352Z M290 341 Q281 347 271 342 L274 354 Q283 359 290 352Z" fill="${trim}"/>
+					<path d="M${240 - shoulder} 222 Q240 214 ${240 + shoulder} 222 C${250 + shoulder * .1} 245 ${240 + waist} 285 ${240 + waist - 2} 318 Q${240 + waist} 339 ${240 + hips} 353 Q${hemRight} 379 ${hemRight} 418 L${hemLeft} 418 Q${hemLeft} 379 ${240 - hips} 353 Q${240 - waist} 339 ${240 - waist + 2} 318 C${240 - waist} 285 ${230 - shoulder * .1} 245 ${240 - shoulder} 222Z" fill="url(#robe)" stroke="${clothDark}" stroke-width="2.2"/>
+					<path d="M${240 - shoulder + 4} 229 Q240 220 ${240 + shoulder - 4} 229" fill="none" stroke="${clothLight}" stroke-width="3" opacity=".8"/>
+					<path d="M${240 - shoulder + 6} 232 Q229 238 236 253 L${240 - waist + 3} 305" fill="none" stroke="${trim}" stroke-width="2.6" stroke-linecap="round"/>
+					<path d="M${240 + shoulder - 6} 232 Q251 238 244 253 L${240 + waist - 3} 305" fill="none" stroke="${trim}" stroke-width="2.6" stroke-linecap="round"/>
+					<path d="M236 244 L240 249 L244 244" fill="none" stroke="${trim}" stroke-width="2"/>
+					<path d="M240 258 L240 310" stroke="${trim}" stroke-width="2"/>
+					${Array.from({ length: 6 }, (_, i) => `<circle cx="240" cy="${263 + i * 8}" r="2.4" fill="#fff0c8" stroke="${trim}" stroke-width=".8"/>`).join("")}
+					<path d="M${240 - waist - 1} 319 Q240 325 ${240 + waist + 1} 319 L${240 + waist} 328 Q240 335 ${240 - waist} 328Z" fill="${clothDark}" stroke="${trim}" stroke-width="1.5"/>
+					<path d="M240 322 l5 3 -5 4 -5 -4Z" fill="${trim}"/>
+					<path d="M${hemLeft + 4} 407 Q240 414 ${hemRight - 4} 407" fill="none" stroke="${trim}" stroke-width="3"/>
+					${Array.from({ length: Math.max(3, Math.floor(hemWidth / 12)) }, (_, i, all) => `<circle cx="${hemLeft + 12 + i * ((hemWidth - 24) / (all.length - 1 || 1))}" cy="410" r="1.7" fill="${trim}"/>`).join("")}
+					<path d="M190 353 Q197 357 205 352 L204 369 Q198 377 190 370Z M290 353 Q283 357 275 352 L276 369 Q282 377 290 370Z" fill="url(#skin)"/>
+					<path d="M${240 - profile.stance - 10} ${legTop} Q${240 - profile.stance} ${legTop - 5} ${240 - profile.stance + 10} ${legTop} L${240 - profile.stance + 9} 474 Q${240 - profile.stance} 480 ${240 - profile.stance - 9} 474Z" fill="url(#trouser)"/>
+					<path d="M${240 + profile.stance - 10} ${legTop} Q${240 + profile.stance} ${legTop - 5} ${240 + profile.stance + 10} ${legTop} L${240 + profile.stance + 9} 474 Q${240 + profile.stance} 480 ${240 + profile.stance - 9} 474Z" fill="url(#trouser)"/>
+					<path d="M${240 - profile.stance - 15} 468 Q${240 - profile.stance} 473 ${240 - profile.stance + 15} 468 L${240 - profile.stance + 18} 481 Q${240 - profile.stance + 14} 490 ${240 - profile.stance - 14} 490 Q${240 - profile.stance - 20} 482 ${240 - profile.stance - 15} 468Z" fill="#5a3b31" stroke="#382d29" stroke-width="2"/>
+					<path d="M${240 + profile.stance - 15} 468 Q${240 + profile.stance} 473 ${240 + profile.stance + 15} 468 L${240 + profile.stance + 20} 482 Q${240 + profile.stance + 14} 490 ${240 + profile.stance - 14} 490 Q${240 + profile.stance - 18} 481 ${240 + profile.stance - 15} 468Z" fill="#5a3b31" stroke="#382d29" stroke-width="2"/>
+					${state.boots ? `<path d="M${240 - profile.stance - 16} 472 Q${240 - profile.stance} 477 ${240 - profile.stance + 16} 472 M${240 + profile.stance - 16} 472 Q${240 + profile.stance} 477 ${240 + profile.stance + 16} 472" fill="none" stroke="${trim}" stroke-width="3"/>` : ""}
+				</g>`;
+			svg.innerHTML = `
+				<defs>
+					<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${adjustColor(skin, 26)}"/><stop offset=".52" stop-color="${skin}"/><stop offset="1" stop-color="${adjustColor(skin, -22)}"/></linearGradient>
+					<linearGradient id="robe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${adjustColor(garment, 34)}"/><stop offset=".5" stop-color="${garment}"/><stop offset="1" stop-color="${adjustColor(garment, -36)}"/></linearGradient>
+					<linearGradient id="trouser" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${adjustColor(garment, -32)}"/><stop offset=".45" stop-color="${garment}"/><stop offset="1" stop-color="${adjustColor(garment, -46)}"/></linearGradient>
+					<linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${adjustColor(hair, 38)}"/><stop offset=".38" stop-color="${hair}"/><stop offset="1" stop-color="${adjustColor(hair, -42)}"/></linearGradient>
+					<radialGradient id="iris" cx="35%" cy="28%"><stop stop-color="#fff5d5"/><stop offset=".2" stop-color="${adjustColor(eyes, 48)}"/><stop offset=".62" stop-color="${eyes}"/><stop offset="1" stop-color="${adjustColor(eyes, -56)}"/></radialGradient>
+					<radialGradient id="blush"><stop stop-color="#e97c83" stop-opacity=".35"/><stop offset="1" stop-color="#e97c83" stop-opacity="0"/></radialGradient>
+					<filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+				</defs>
+				<ellipse cx="240" cy="493" rx="60" ry="8" fill="#45382d" opacity=".18" filter="url(#softShadow)"/>
+				<g transform="translate(240 0) scale(${faceScale} 1) translate(-240 0)">
+					${hairBack}
+					<path d="M208 151 C197 146 197 164 207 169 L216 165 M272 151 C283 146 283 164 273 169 L264 165" fill="url(#skin)" stroke="${adjustColor(skin, -35)}" stroke-width="1.3"/>
+					<path d="${face}" fill="url(#skin)" stroke="${adjustColor(skin, -35)}" stroke-width="2"/>
+					<path d="M213 143 C219 129 232 124 241 124" fill="none" stroke="#fff4df" stroke-width="3" opacity=".42" stroke-linecap="round"/>
+					<ellipse cx="219" cy="169" rx="12" ry="6" fill="url(#blush)"/><ellipse cx="261" cy="169" rx="12" ry="6" fill="url(#blush)"/>
+					${state.makeup > 0 ? `<ellipse cx="219" cy="169" rx="13" ry="6" fill="${makeupColors[state.makeup]}" opacity="${state.makeup === 1 ? .17 : .27}"/><ellipse cx="261" cy="169" rx="13" ry="6" fill="${makeupColors[state.makeup]}" opacity="${state.makeup === 1 ? .17 : .27}"/>` : ""}
+					${browsMarkup}
+					${eyesMarkup}
+					<g transform="translate(240 171) scale(${noseScale} 1) translate(-240 -171)"><path d="M240 156 Q238 170 235 176 Q240 180 245 176" fill="none" stroke="${adjustColor(skin, -56)}" stroke-width="2" stroke-linecap="round"/><path d="M239 158 Q240 169 239 173" fill="none" stroke="#fff0da" stroke-width="1.6" opacity=".8"/></g>
+					<g transform="translate(240 188) scale(${mouthScale} 1) translate(-240 -188)"><path d="M232 187 Q237 182 240 186 Q244 182 249 187 Q246 195 240 195 Q234 194 232 187Z" fill="${makeupColors[state.lip]}"/><path d="M235 187 Q240 189 246 187" fill="none" stroke="#873f4a" stroke-width="1.2"/><path d="M236 192 Q240 194 244 192" fill="none" stroke="#fff0e8" stroke-width="1" opacity=".7"/></g>
+					<path d="M${state.hair === 2 ? "208 145 Q198 122 214 103 Q228 88 244 96 Q264 92 276 112 Q285 132 274 151 Q267 143 264 132 Q254 142 246 134 Q236 143 229 135 Q219 144 213 155Z" : "204 149 Q197 120 214 102 Q229 89 244 96 Q265 94 277 113 Q284 132 276 150 Q268 144 265 132 Q256 141 247 134 Q237 145 229 135 Q219 144 212 154Z"}" fill="url(#hair)"/>
+					${fringe}
+					${braids}
+					${hat}
+				</g>
+				<g transform="translate(0 ${legTop}) scale(1 ${legScale}) translate(0 -${legTop})">
+					${sleeveAndTorso}
+				</g>
+				<path d="M198 354 Q204 351 209 356 L210 367 Q207 378 202 381 Q197 379 195 374Z M282 354 Q276 351 271 356 L270 367 Q273 378 278 381 Q283 379 285 374Z" fill="url(#skin)" stroke="${adjustColor(skin, -35)}" stroke-width="1.2"/>
+				<path d="M201 370 L199 376 M204 371 L203 378 M279 370 L281 376 M276 371 L277 378" stroke="${adjustColor(skin, -28)}" stroke-width="1" stroke-linecap="round"/>
+				<g transform="translate(240 0) scale(${faceScale} 1) translate(-240 0)"><path d="M205 156 C201 131 215 105 239 101 C263 103 279 128 275 157" fill="none" stroke="${adjustColor(hair, -20)}" stroke-width="1.2" opacity=".6"/></g>
+				${embroidery}
+			`;
+		}
+
+		function setTab(tab) {
+			state.tab = tab;
+			document.querySelector("#sceneLabel").textContent = tab === "ger" ? "HOME · MAKE IT YOURS" : tab === "face" ? "PORTRAIT · THE LITTLE DETAILS" : "HOME · THE FAMILY GER";
+			renderControls();
+		}
+		document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => setTab(button.dataset.tab)));
+		document.querySelector("#controls").addEventListener("input", event => {
+			const picker = event.target.closest("[data-color-key]");
+			if (picker) {
+				state[picker.dataset.colorKey] = picker.value;
+				if (picker.dataset.colorKey === "fabric") {
+					state.cloth = outfitColors.indexOf(picker.value);
+					document.querySelectorAll('[data-key="cloth"]').forEach(swatch => swatch.setAttribute("aria-pressed", String(Number(swatch.dataset.value) === state.cloth)));
+				}
+				drawScene();
+				return;
+			}
+			const range = event.target.closest("[data-range-key]");
+			if (!range) return;
+			state[range.dataset.rangeKey] = Number(range.value);
+			range.parentElement.querySelector("output").value = range.value;
+			drawScene();
+		});
+		document.addEventListener("click", event => {
+			const button = event.target.closest("[data-gender]");
+			if (!button) return;
+			state.gender = button.dataset.gender;
+			document.querySelectorAll("[data-gender]").forEach(option => option.setAttribute("aria-pressed", String(option.dataset.gender === state.gender)));
+			drawScene();
+		});
+		document.querySelector("#startGame").addEventListener("click", () => {
+			document.querySelector("#titleScreen").classList.add("closed");
+			document.body.classList.remove("title-open");
+		});
+		document.querySelector(".brand").addEventListener("click", event => {
+			event.preventDefault();
+			document.querySelector("#titleScreen").classList.remove("closed");
+			document.body.classList.add("title-open");
+		});
+		document.querySelector("#saveButton").addEventListener("click", () => {
+			localStorage.setItem("ger-days-save", JSON.stringify(state));
+		});
+		document.querySelector("#soundButton").addEventListener("click", event => {
+			state.sound = !state.sound;
+			event.currentTarget.textContent = state.sound ? "♫" : "♪";
+			event.currentTarget.setAttribute("aria-pressed", String(state.sound));
+		});
+		document.querySelector("#etiquetteButton").addEventListener("click", () => {
+			document.querySelector("#quizFeedback").textContent = "";
+			document.querySelector("#answers").querySelectorAll("button").forEach(button => button.disabled = false);
+			document.querySelector("#quizModal").classList.add("open");
+		});
+		document.querySelector("#answers").addEventListener("click", event => {
+			const answer = event.target.closest("button[data-correct]");
+			if (!answer || answer.disabled) return;
+			const feedback = document.querySelector("#quizFeedback");
+			document.querySelector("#answers").querySelectorAll("button").forEach(button => button.disabled = true);
+			if (answer.dataset.correct === "true") {
+				state.stars = Math.min(5, state.stars + 1);
+				feedback.textContent = "Thoughtful choice. Respectful, gentle receiving is valued. +1 tradition star.";
+				document.querySelector("#starCount").textContent = `★ ${String(state.stars).padStart(2, "0")}`;
+				updateProgress();
+			} else {
+				feedback.textContent = "A gentle welcome matters. Try receiving the bowl with care.";
+			}
+			window.setTimeout(() => document.querySelector("#quizModal").classList.remove("open"), 1750);
+		});
+		document.querySelector("#quizModal").addEventListener("click", event => {
+			if (event.target.id === "quizModal") event.currentTarget.classList.remove("open");
+		});
+		window.addEventListener("keydown", event => {
+			if (event.key === "Escape") document.querySelector("#quizModal").classList.remove("open");
+			if (["1", "2", "3"].includes(event.key)) setTab(["outfit", "face", "ger"][Number(event.key) - 1]);
+		});
+		function updateProgress() {
+			const progress = Math.min(5, state.stars + 1);
+			document.querySelector("#progressText").textContent = `VISIT PREP ${String(progress).padStart(2, "0")} / 05`;
+			document.querySelector("#progressFill").style.width = `${progress * 20}%`;
+		}
+		const savedState = localStorage.getItem("ger-days-save");
+		if (savedState) {
+			try {
+				const saved = JSON.parse(savedState);
+				Object.assign(state, saved);
+				if (!saved.fabric) state.fabric = outfitColors[state.cloth] || outfitColors[0];
+				else state.cloth = outfitColors.indexOf(state.fabric);
+				if (!saved.trimColor) state.trimColor = trimColors[0];
+			}
+			catch { localStorage.removeItem("ger-days-save"); }
+		}
+		document.querySelector("#starCount").textContent = `★ ${String(state.stars).padStart(2, "0")}`;
+		updateProgress();
+		renderControls(); drawScene();
+		document.querySelectorAll("[data-gender]").forEach(option => option.setAttribute("aria-pressed", String(option.dataset.gender === state.gender)));
+	</script>
+</body>
+</html>
