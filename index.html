@@ -8,15 +8,15 @@
 	<style>
 		:root {
 			color-scheme: light;
-			--ink: #223b35;
-			--muted: #718179;
-			--paper: #f5f0e2;
-			--white: #fffdf6;
-			--green: #24574a;
-			--green-light: #dce8d7;
-			--red: #bd493b;
-			--gold: #d5a348;
-			--line: #ded8c6;
+			--ink: #354a42;
+			--muted: #78877e;
+			--paper: #f6f2e8;
+			--white: #fffdf8;
+			--green: #7d9e8d;
+			--green-light: #e6eee5;
+			--red: #c98582;
+			--gold: #ddc18a;
+			--line: #e4decf;
 			--pixel: "Courier New", monospace;
 			--body: "Trebuchet MS", "Lucida Sans Unicode", sans-serif;
 		}
@@ -59,9 +59,9 @@
 		.eyebrow { margin: 0 0 5px; color: var(--red); font: 10px var(--pixel); letter-spacing: 2px; text-transform: uppercase; }
 		h1 { margin: 0; font: bold clamp(25px, 3vw, 36px)/1.15 var(--pixel); letter-spacing: -1.5px; }
 		.intro-copy { max-width: 330px; margin: 0 0 2px; color: var(--muted); font-size: 12px; }
-		.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 17px; align-items: stretch; }
+		.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 17px; align-items: start; }
 		.stage {
-			position: relative; min-height: 574px; overflow: hidden; border: 1px solid #c8c0aa;
+			position: relative; height: 560px; min-height: 0; overflow: hidden; border: 1px solid #c8c0aa;
 			background: #d9cba9; box-shadow: 5px 5px 0 rgba(53, 74, 57, .15);
 			animation: arrive .48s steps(6, end) both;
 		}
@@ -70,10 +70,12 @@
 		.scene-label, .weather { padding: 7px 9px; background: rgba(255,253,246,.86); font: 10px var(--pixel); }
 		.scene-label { color: var(--green); letter-spacing: .5px; }
 		.weather { color: var(--muted); }
-		#scene { display: block; width: 100%; height: 100%; min-height: 574px; image-rendering: pixelated; }
-		#avatar { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+		#scene { display: block; width: 100%; height: 100%; min-height: 0; image-rendering: pixelated; }
+		#scene.arranging { cursor: move; }
+		#avatar { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; transition: transform 110ms steps(2, end); }
 		.scene-caption { position: absolute; z-index: 2; bottom: 14px; left: 15px; padding: 6px 9px; background: rgba(255,253,246,.88); color: var(--muted); font: 9px var(--pixel); }
-		.side-panel { min-height: 574px; padding: 18px 19px 16px; border: 1px solid var(--line); background: var(--white); box-shadow: 5px 5px 0 rgba(53, 74, 57, .1); }
+		.walk-pad { display: none; }
+		.side-panel { min-height: 560px; max-height: min(660px, calc(100vh - 150px)); display: flex; flex-direction: column; overflow: hidden; padding: 18px 19px 16px; border: 1px solid var(--line); background: var(--white); box-shadow: 5px 5px 0 rgba(53, 74, 57, .1); }
 		.panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 		.panel-heading h2 { margin: 0; font: bold 19px var(--pixel); }
 		.panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
@@ -85,7 +87,7 @@
 		}
 		.tab[aria-selected="true"] { color: var(--green); font-weight: bold; }
 		.tab[aria-selected="true"]::after { position: absolute; right: 5px; bottom: -1px; left: 5px; height: 3px; background: var(--red); content: ""; }
-		.controls { min-height: 358px; }
+		.controls { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 		.group { margin-bottom: 15px; }
 		.group-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; color: var(--ink); font: 10px var(--pixel); text-transform: uppercase; letter-spacing: .6px; }
 		.group-title small { color: var(--muted); font: 9px var(--body); text-transform: none; letter-spacing: 0; }
@@ -137,35 +139,44 @@
 			background:
 				radial-gradient(ellipse at 50% 17%, rgba(213, 163, 72, .24), transparent 34%),
 				repeating-linear-gradient(135deg, transparent 0 18px, rgba(255,255,255,.025) 18px 20px),
-				rgba(24, 60, 54, .82);
+				rgba(112, 145, 128, .82);
 			backdrop-filter: blur(2px);
 		}
 		.title-screen.closed { display: none; }
 		.title-screen::before { position: absolute; inset: 12px; border: 1px solid rgba(239, 213, 151, .48); content: ""; pointer-events: none; }
 		.title-panel {
-			position: relative; width: min(510px, 100%); padding: 32px 38px 30px; border: 2px solid var(--gold);
-			background: var(--paper); text-align: center; box-shadow: 9px 9px 0 rgba(17, 40, 35, .48);
+			position: relative; width: min(1000px, 100%); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr); padding: 0; border: 2px solid var(--gold);
+			background: var(--paper); text-align: left; box-shadow: 9px 9px 0 rgba(17, 40, 35, .48); overflow: hidden;
 			animation: arrive .48s steps(6, end) both;
 		}
-		.title-mark { width: 49px; height: 49px; display: grid; place-items: center; margin: 0 auto 15px; border: 2px solid var(--green); background: var(--green); color: #fff8df; font: bold 22px var(--pixel); box-shadow: 4px 4px 0 var(--gold); }
+		.home-art { position: relative; min-height: 560px; overflow: hidden; background: #dce8d9; border-right: 1px solid var(--line); }
+		#homePreview { display: block; width: 100%; height: 100%; min-height: 560px; image-rendering: pixelated; }
+		.home-art-label { position: absolute; top: 16px; left: 16px; padding: 8px 10px; background: rgba(255,253,248,.9); color: var(--green); font: 10px var(--pixel); }
+		.home-art-caption { position: absolute; right: 16px; bottom: 16px; left: 16px; padding: 9px 11px; background: rgba(255,253,248,.88); color: var(--ink); font: 10px var(--pixel); }
+		.home-menu { display: flex; flex-direction: column; justify-content: center; padding: 36px 38px; }
+		.title-mark { width: 49px; height: 49px; display: grid; place-items: center; margin: 0 0 15px; border: 2px solid var(--green); background: var(--green); color: #fff8df; font: bold 22px var(--pixel); box-shadow: 4px 4px 0 var(--gold); }
 		.title-panel .eyebrow { margin-bottom: 8px; }
-		.title-panel h1 { color: var(--ink); font-size: clamp(38px, 9vw, 54px); line-height: 1; letter-spacing: 1px; }
+		.title-panel h1 { margin: 0; color: var(--ink); font: bold 46px/1.05 var(--pixel); }
 		.title-panel h1 span { color: var(--red); }
-		.title-copy { max-width: 355px; margin: 12px auto 23px; color: var(--muted); font-size: 12px; }
+		.title-copy { max-width: 355px; margin: 12px 0 22px; color: var(--muted); font-size: 12px; }
 		.gender-prompt { margin: 0 0 9px; color: var(--ink); font: 10px var(--pixel); letter-spacing: 1px; text-transform: uppercase; }
 		.gender-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 		.gender-option { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 5px; border: 1px solid var(--line); background: var(--white); cursor: pointer; font-size: 11px; }
 		.gender-option:hover { border-color: #9baa89; }
 		.gender-option[aria-pressed="true"] { border: 2px solid var(--green); padding: 7px 4px; background: var(--green-light); color: var(--green); font-weight: bold; }
 		.gender-mark { color: var(--red); font: 10px var(--pixel); }
-		.title-start { width: 100%; min-height: 49px; display: flex; align-items: center; justify-content: space-between; margin-top: 17px; padding: 0 16px; border: 0; background: var(--red); color: white; cursor: pointer; font: bold 11px var(--pixel); letter-spacing: .5px; }
+		.home-actions { display: grid; gap: 8px; margin-top: 17px; }
+		.title-start { width: 100%; min-height: 49px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border: 0; background: var(--red); color: white; cursor: pointer; font: bold 11px var(--pixel); letter-spacing: .5px; }
 		.title-start:hover { background: #a63e33; }
+		.title-secondary { width: 100%; min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border: 1px solid var(--line); background: rgba(255,253,248,.85); color: var(--ink); cursor: pointer; font: 10px var(--pixel); }
+		.title-secondary:hover { border-color: var(--green); background: var(--green-light); }
+		.title-secondary[hidden] { display: none; }
 		.title-footnote { margin: 13px 0 0; color: var(--muted); font: 9px var(--pixel); }
 		body.title-open { overflow: hidden; }
 		@media (max-width: 900px) {
 			.shell { padding-right: 22px; padding-left: 22px; }
 			.workspace { grid-template-columns: minmax(0, 1fr) 330px; }
-			.stage, #scene { min-height: 530px; }
+			.stage, #scene { height: 530px; min-height: 530px; }
 			.side-panel { padding-right: 14px; padding-left: 14px; }
 		}
 		@media (max-width: 700px) {
@@ -176,9 +187,24 @@
 			.intro { align-items: start; flex-direction: column; gap: 8px; margin-bottom: 15px; }
 			.intro-copy { max-width: 470px; }
 			.workspace { grid-template-columns: 1fr; gap: 12px; }
-			.stage, #scene { min-height: min(105vw, 540px); }
-			.side-panel { min-height: 0; padding: 16px; }
-			.controls { min-height: 300px; }
+			.title-panel { width: min(560px, 100%); max-height: calc(100vh - 36px); grid-template-columns: 1fr; overflow-y: auto; }
+			.home-art { height: 195px; min-height: 195px; border-right: 0; border-bottom: 1px solid var(--line); }
+			#homePreview { min-height: 0; }
+			.home-art-caption { right: 10px; bottom: 10px; left: 10px; }
+			.home-menu { padding: 22px 24px; }
+			.title-mark { width: 38px; height: 38px; margin-bottom: 10px; font-size: 18px; }
+			.title-panel h1 { font-size: 36px; }
+			.title-copy { margin: 8px 0 14px; }
+			.gender-option { min-height: 42px; font-size: 10px; }
+			.stage, #scene { height: min(105vw, 540px); min-height: min(105vw, 540px); }
+			.walk-pad { position: absolute; z-index: 3; right: 12px; bottom: 38px; display: grid; grid-template: repeat(3, 34px) / repeat(3, 34px); gap: 3px; }
+			.walk-pad button { width: 34px; height: 34px; padding: 0; border: 1px solid #6f6a58; background: rgba(255,253,246,.92); cursor: pointer; font: bold 16px var(--pixel); }
+			.walk-pad [data-move="up"] { grid-area: 1 / 2; }
+			.walk-pad [data-move="left"] { grid-area: 2 / 1; }
+			.walk-pad [data-move="right"] { grid-area: 2 / 3; }
+			.walk-pad [data-move="down"] { grid-area: 3 / 2; }
+			.side-panel { height: min(62vh, 620px); min-height: 360px; max-height: 620px; display: flex; flex-direction: column; overflow: hidden; padding: 16px; }
+			.controls { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
 			.bottom-row { grid-template-columns: 1fr; }
 			.etiquette-button { justify-content: center; }
 			.progress-track { width: 34vw; }
@@ -214,10 +240,16 @@
 			</div>
 			<div class="workspace">
 				<section class="stage" aria-label="Your character inside a Mongolian ger">
-					<div class="stage-topline"><span class="scene-label" id="sceneLabel">HOME · THE FAMILY GER</span><span class="weather">☀ &nbsp; CLEAR SKIES</span></div>
+					<div class="stage-topline"><span class="scene-label" id="sceneLabel">MONGOLIAN GER · FAMILY HOME</span><span class="weather">☀ &nbsp; CLEAR SKIES</span></div>
 					<canvas id="scene" width="480" height="560" aria-label="Pixel-art character and decorated ger"></canvas>
-					<svg id="avatar" viewBox="0 0 480 560" role="img" aria-label="Anime-style character in a Mongolian deel"></svg>
-					<span class="scene-caption">A WARM WELCOME IN THE OPEN STEPPE</span>
+					<canvas id="avatar" width="240" height="280" role="img" aria-label="Pixel character wearing a Mongolian deel"></canvas>
+					<nav class="walk-pad" aria-label="Character movement">
+						<button type="button" data-move="up" aria-label="Walk up">↑</button>
+						<button type="button" data-move="left" aria-label="Walk left">←</button>
+						<button type="button" data-move="right" aria-label="Walk right">→</button>
+						<button type="button" data-move="down" aria-label="Walk down">↓</button>
+					</nav>
+					<span class="scene-caption" id="sceneCaption">WASD / ARROWS · EXPLORE YOUR GER</span>
 				</section>
 				<section class="side-panel" aria-label="Customization">
 					<div class="panel-heading">
@@ -241,18 +273,29 @@
 	</div>
 	<section class="title-screen" id="titleScreen" aria-label="Ger Days title screen">
 		<div class="title-panel">
-			<span class="title-mark" aria-hidden="true">ᠭ</span>
-			<p class="eyebrow">A steppe-side story</p>
-			<h1>GER <span>DAYS</span></h1>
-			<p class="title-copy">A little world on the steppe. Create your character, prepare a warm welcome, and make a ger your own.</p>
-			<p class="gender-prompt">Who will you be today?</p>
-			<div class="gender-options" id="titleGenderOptions" role="group" aria-label="Choose your character's gender">
-				<button class="gender-option" data-gender="girl" aria-pressed="true"><span class="gender-mark">01</span>Girl</button>
-				<button class="gender-option" data-gender="boy" aria-pressed="false"><span class="gender-mark">02</span>Boy</button>
-				<button class="gender-option" data-gender="nonbinary" aria-pressed="false"><span class="gender-mark">03</span>Non-binary</button>
+			<div class="home-art">
+				<canvas id="homePreview" width="480" height="560" role="img" aria-label="A Mongolian ger interior in pixel art"></canvas>
+				<span class="home-art-label">MONGOLIA · THE STEPPE</span>
+				<span class="home-art-caption">A LITTLE WORLD, READY TO EXPLORE</span>
 			</div>
-			<button class="title-start" id="startGame">BEGIN YOUR DAY <span aria-hidden="true">→</span></button>
-			<p class="title-footnote">A GAME ABOUT HOME, HOSPITALITY & TRADITION</p>
+			<div class="home-menu">
+				<span class="title-mark" aria-hidden="true">ᠭ</span>
+				<p class="eyebrow">HOME · THE STEPPE</p>
+				<h1>GER <span>DAYS</span></h1>
+				<p class="title-copy">Make a welcoming ger, dress for the day, and explore a Mongolian home.</p>
+				<p class="gender-prompt">Choose your character</p>
+				<div class="gender-options" id="titleGenderOptions" role="group" aria-label="Choose your character's gender">
+					<button class="gender-option" data-gender="girl" aria-pressed="true"><span class="gender-mark">01</span>Girl</button>
+					<button class="gender-option" data-gender="boy" aria-pressed="false"><span class="gender-mark">02</span>Boy</button>
+					<button class="gender-option" data-gender="nonbinary" aria-pressed="false"><span class="gender-mark">03</span>Non-binary</button>
+				</div>
+				<div class="home-actions">
+					<button class="title-start" id="startGame">START DAY <span aria-hidden="true">→</span></button>
+					<button class="title-secondary" id="continueGame" hidden>CONTINUE SAVED LOOK <span aria-hidden="true">↗</span></button>
+					<button class="title-secondary" id="openMyGer">OPEN MY GER <span aria-hidden="true">⌂</span></button>
+				</div>
+				<p class="title-footnote">A GAME ABOUT HOME, HOSPITALITY & TRADITION</p>
+			</div>
 		</div>
 	</section>
 	<div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
@@ -272,23 +315,46 @@
 		const canvas = document.querySelector("#scene");
 		const ctx = canvas.getContext("2d");
 		ctx.imageSmoothingEnabled = false;
+		const homePreview = document.querySelector("#homePreview");
+		const homeContext = homePreview.getContext("2d");
+		homeContext.imageSmoothingEnabled = false;
+		const avatarCanvas = document.querySelector("#avatar");
+		const avatarContext = avatarCanvas.getContext("2d");
+		avatarContext.imageSmoothingEnabled = false;
 		const state = {
-			tab: "outfit", outfit: 0, cloth: 0, hat: 0, boots: true,
-			gender: "girl", skin: 0, hair: 0, makeup: 0, lip: 0, gerPalette: 0, rug: 0, decor: 0,
-			fabric: "#267b70", trimColor: "#edcf8f", cut: 1, embroidery: 0,
-			faceShape: 1, faceWidth: 50, eyeSize: 64, eyeSpacing: 50, noseSize: 45, mouthWidth: 50,
-			hairColor: 0, eyeColor: 0, brow: 0, height: 50, shoulder: 50, waist: 50, hips: 50, legLength: 50,
+			tab: "outfit", outfit: 0, cloth: 0, hat: 0, hatColor: 0, accessory: 0, accessoryVersion: 2, boots: true,
+			gender: "girl", skin: 0, hair: 0, hairChosen: false, makeup: 0, lip: 0, gerPalette: 0, furnitureColor: 0, rug: 0, decor: 0,
+			playerX: -72, playerY: 0,
+			fabric: "#8fb9a9", trimColor: "#ead5a3", cut: 1, embroidery: 0,
+			faceShape: 1, faceWidth: 45, eyeSize: 60, eyeSpacing: 50, noseSize: 45, mouthWidth: 50,
+			hairColor: 2, eyeColor: 0, brow: 0, height: 50, shoulder: 50, bustSize: 42, waist: 50, hips: 50, legLength: 50,
+			chest: true, bed: true, togoo: true, hearth: true, arrange: false,
+			decorPositions: { bed: { x: 0, y: 0 }, chest: { x: 0, y: 0 }, togoo: { x: 0, y: 0 }, wall: { x: 0, y: 0 } },
 			stars: 0, completed: false, sound: false
 		};
-		const outfits = ["Everyday deel", "Festive deel", "Winter deel"];
-		const outfitColors = ["#267b70", "#bd493b", "#365b83", "#ac7040", "#574a72"];
-		const trimColors = ["#edcf8f", "#f2eee0", "#bd493b", "#4d7890", "#d28a53"];
-		const skinTones = ["#f6d5b5", "#e4b38f", "#bf8968", "#94634b"];
-		const hairColors = ["#29221f", "#51382b", "#9b6940", "#d8b27a", "#b44b40", "#d8d0c0"];
+		const outfits = ["Everyday deel", "Festive deel", "Winter deel", "Riding deel", "Silk deel", "Ceremonial deel", "Summer deel", "Travel deel"];
+		const deelProfiles = [
+			{ tint: 0, shoulder: 0, waist: 0, length: 0, flare: 0, trousers: false },
+			{ tint: 20, shoulder: 0, waist: -1, length: 2, flare: 2, trousers: false },
+			{ tint: -14, shoulder: 2, waist: 0, length: 4, flare: 3, trousers: false },
+			{ tint: 8, shoulder: 0, waist: 0, length: -7, flare: -2, trousers: true },
+			{ tint: -8, shoulder: -1, waist: -1, length: 7, flare: -1, trousers: false },
+			{ tint: 12, shoulder: 1, waist: -1, length: 3, flare: 3, trousers: false },
+			{ tint: 7, shoulder: -1, waist: 1, length: -5, flare: -1, trousers: false },
+			{ tint: -5, shoulder: 1, waist: 0, length: 0, flare: 1, trousers: true }
+		];
+		const outfitColors = ["#8fb9a9", "#d99592", "#91a8cc", "#d7ad83", "#b0a1c4", "#e4c67f", "#a8c4ad", "#a8bedf", "#dda98e", "#392f36", "#785746", "#f6f2e8", "#f2b8c5"];
+		const trimColors = ["#ead5a3", "#f2eee0", "#cf8985", "#9cb8cd", "#d4a47f", "#b7c8a4", "#c2add2"];
+		const hats = ["No hat", "Pointed deel hat", "Bogtag-inspired crown", "Fur earflap hat", "Festival finial hat"];
+		const hatColors = ["#b84d49", "#315d61", "#d0a64f", "#523f65", "#79563f", "#f4eee0", "#27445a", "#cd8290"];
+		const accessories = ["None", "Silver clasps", "Silk sash", "Fur collar", "Coral pendant"];
+		const skinTones = ["#f8dfc8", "#f0c9a8", "#e5b28d", "#d29b77", "#bd8468", "#a56e58", "#885944", "#68473d", "#473733"];
+		const hairColors = ["#29221f", "#51382b", "#9b6940", "#d8b27a", "#b44b40", "#d8d0c0", "#72545a", "#a1a48d"];
 		const eyeColors = ["#554333", "#416d58", "#456d9a", "#77619a", "#22272d"];
 		const browColors = ["#342820", "#684633", "#aa7952"];
-		const makeupColors = ["#c85b59", "#ab5567", "#d27a55", "#8e4f63"];
-		const gerPalettes = ["#b44737", "#2e7165", "#b58738", "#596b8c"];
+		const makeupColors = ["#d68b91", "#d68b91", "#d4a08c", "#bb8195", "#c5a5bd", "#e5c27f"];
+		const gerPalettes = ["#d99592", "#8fb9a9", "#ddc18a", "#98aacb"];
+		const furnitureColors = ["#c77d72", "#668c7d", "#d1a950", "#8d7395", "#6986a4", "#755341", "#d1c8b7", "#d78ca1"];
 		const tabCopy = {
 			outfit: ["The outfit", "Choose something special for your guest."],
 			face: ["The finishing touches", "A few little details, made yours."],
@@ -319,33 +385,35 @@
 		function renderControls() {
 			let html = "";
 			if (state.tab === "outfit") {
-				html += group("The deel", choiceButtons(outfits, state.outfit, "outfit"), "traditional robe");
-				html += group("Cloth color", swatchButtons(outfitColors, state.cloth, "cloth", ["Teal", "Crimson", "Blue", "Ochre", "Plum"]));
+				html += group("Traditional clothes", choiceButtons(outfits, state.outfit, "outfit"), "shared styles for everyone");
+				html += group("Cloth color", swatchButtons(outfitColors, state.cloth, "cloth", ["Sage", "Rose", "Sky", "Peach", "Lilac", "Butter", "Mint", "Powder blue", "Apricot", "Black", "Brown", "White", "Baby pink"]));
 				html += group("Make it yours", customColorControls(), "choose both colors");
-				html += group("Deel cut", choiceButtons(["Fitted", "Classic", "Flowing"], state.cut, "cut"));
-				html += group("Embroidery", choiceButtons(["Diamond", "Sun knot", "Wave"], state.embroidery, "embroidery"));
-				html += group("Finishing pieces", choiceButtons(["No hat", "Traditional hat", "Fur-trimmed hat"], state.hat, "hat"));
+				html += group("Deel cut", choiceButtons(["Fitted", "Classic"], state.cut, "cut"));
+				html += group("Embroidery", choiceButtons(["Diamond", "Sun knot", "Wave", "Cloud knot", "Lotus", "Deer antler"], state.embroidery, "embroidery"));
+				html += group("Headwear", choiceButtons(hats, state.hat, "hat"));
+				if (state.hat > 0) html += group("Hat color", swatchButtons(hatColors, state.hatColor, "hatColor", ["Vermilion", "Deep teal", "Gold", "Plum", "Brown", "Ivory", "Indigo", "Rose"]));
+				html += group("Accessories", choiceButtons(accessories, state.accessory, "accessory"));
 				html += `<div class="toggle-list">${toggle("Add embroidered gutal", "boots", state.boots)}</div>`;
 				document.querySelector("#cultureNote").innerHTML = "<strong>A little context</strong><br>A deel is a traditional robe worn by Mongolians across generations. Its cut keeps the wearer warm on the steppe.";
 			} else if (state.tab === "face") {
-				html += group("Complexion", swatchButtons(skinTones, state.skin, "skin", ["Light warm", "Golden", "Deep warm", "Rich brown"]));
-				html += group("Face shape", choiceButtons(["Soft oval", "Heart", "Round"], state.faceShape, "faceShape"));
-				html += group("Face proportions", rangeControl("Face width", "faceWidth", state.faceWidth) + rangeControl("Eye size", "eyeSize", state.eyeSize) + rangeControl("Eye spacing", "eyeSpacing", state.eyeSpacing) + rangeControl("Nose size", "noseSize", state.noseSize) + rangeControl("Mouth width", "mouthWidth", state.mouthWidth));
+				html += group("Complexion", swatchButtons(skinTones, state.skin, "skin", ["Porcelain", "Warm ivory", "Light honey", "Golden", "Caramel", "Chestnut", "Deep umber", "Espresso", "Ebony"]));
+				html += group("Face details", rangeControl("Face width", "faceWidth", state.faceWidth, 35, 65) + rangeControl("Eye size", "eyeSize", state.eyeSize, 50, 70) + rangeControl("Mouth width", "mouthWidth", state.mouthWidth, 40, 65));
 				html += group("Eye color", swatchButtons(eyeColors, state.eyeColor, "eyeColor", ["Brown", "Hazel green", "Blue", "Violet", "Near black"]));
-				html += group("Hair style", choiceButtons(["Long braid", "Short and neat", "Bun with pins"], state.hair, "hair"));
-				html += group("Hair color", swatchButtons(hairColors, state.hairColor, "hairColor", ["Black", "Dark brown", "Chestnut", "Honey", "Copper", "Silver"]));
+				html += group("Hair style", choiceButtons(["Twin braids", "Short bob", "Top bun", "Twin buns", "Side ponytail", "Long loose", "Low braid", "Braided crown"], state.hair, "hair"));
+				html += group("Hair color", swatchButtons(hairColors, state.hairColor, "hairColor", ["Black", "Dark brown", "Chestnut", "Honey", "Copper", "Silver", "Rose brown", "Sage gray"]));
 				html += group("Brows", choiceButtons(["Soft", "Arched", "Bold"], state.brow, "brow"));
-				html += group("Makeup", choiceButtons(["Natural", "Soft rose", "Berry tint"], state.makeup, "makeup"), "subtle by design");
-				html += group("Lip color", swatchButtons(makeupColors, state.lip, "lip", ["Rose", "Berry", "Coral", "Plum"]));
+				html += group("Makeup", choiceButtons(["Natural glow", "Rose dust", "Peach blush", "Soft berry", "Soft shimmer", "Starry shimmer"], state.makeup, "makeup"), "soft pixel details");
+				html += group("Lip color", swatchButtons(makeupColors, state.lip, "lip", ["Rose", "Rosy pink", "Peach", "Berry", "Mauve", "Honey"]));
 				html += group("Character gender", genderChoices(), "your look is yours");
-				html += group("Body proportions", rangeControl("Height", "height", state.height) + rangeControl("Shoulder width", "shoulder", state.shoulder) + rangeControl("Waist", "waist", state.waist) + rangeControl("Hip width", "hips", state.hips) + rangeControl("Leg length", "legLength", state.legLength));
+				html += group("Body details", rangeControl("Height", "height", state.height, 40, 60) + rangeControl("Shoulder width", "shoulder", state.shoulder, 40, 60) + rangeControl("Chest width", "bustSize", state.bustSize, 40, 60) + rangeControl("Waist", "waist", state.waist, 40, 60) + rangeControl("Hip shape", "hips", state.hips, 40, 60));
 				document.querySelector("#cultureNote").innerHTML = "<strong>Your character, your story</strong><br>Mix and match details to make a character that feels like you.";
 			} else {
-				html += group("Interior colors", swatchButtons(gerPalettes, state.gerPalette, "gerPalette", ["Crimson", "Teal", "Ochre", "Indigo"]));
-				html += group("Floor covering", choiceButtons(["Felt rug", "Patterned rug", "Festival rug"], state.rug, "rug"));
-				html += group("Wall decoration", choiceButtons(["Ornament", "Sun pattern", "Knotwork"], state.decor, "decor"));
-				html += `<div class="toggle-list">${toggle("Set out the carved chest", "chest", true)}${toggle("Light the hearth", "hearth", true)}</div>`;
-				document.querySelector("#cultureNote").innerHTML = "<strong>A ger is arranged with care</strong><br>The hearth is central to home life. Guests traditionally avoid stepping on the threshold.";
+				html += group("Interior colors", swatchButtons(gerPalettes, state.gerPalette, "gerPalette", ["Rose", "Sage", "Honey", "Periwinkle"]));
+				html += group("Floor covering", choiceButtons(["Diamond weave", "Cloud border", "Steppe medallion"], state.rug, "rug"));
+				html += group("Wall decoration", choiceButtons(["Endless knot", "Cloud crest", "Sun & horse"], state.decor, "decor"));
+				html += group("Furniture finish", swatchButtons(furnitureColors, state.furnitureColor, "furnitureColor", ["Terracotta", "Jade", "Ochre", "Plum", "Blue glaze", "Walnut", "Ivory", "Rose"]));
+				html += `<div class="toggle-list">${toggle("Awdar storage chest", "chest", state.chest)}${toggle("Raised Mongolian bed", "bed", state.bed)}${toggle("Togoo cooking pot", "togoo", state.togoo)}${toggle("Central hearth", "hearth", state.hearth)}${toggle("Arrange furniture", "arrange", state.arrange)}</div>`;
+				document.querySelector("#cultureNote").innerHTML = "<strong>A ger is arranged with care</strong><br>The toono crown and khana lattice shape the home. Store bedding in an awdar, and set a togoo by the central hearth.";
 			}
 			document.querySelector("#controls").innerHTML = html;
 			document.querySelectorAll(".tab").forEach(button => button.setAttribute("aria-selected", String(button.dataset.tab === state.tab)));
@@ -358,6 +426,7 @@
 					control.addEventListener("click", () => {
 						const key = control.dataset.key;
 						state[key] = Number(control.dataset.value);
+						if (key === "hair") state.hairChosen = true;
 						if (key === "cloth") state.fabric = outfitColors[state.cloth];
 						renderControls(); drawScene();
 					});
@@ -370,77 +439,389 @@
 			ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
 			points.slice(1).forEach(point => ctx.lineTo(point[0], point[1])); ctx.closePath(); ctx.fill();
 		}
+		function oval(x, y, radiusX, radiusY, color, outlineColor = "", outlineWidth = 1) {
+			ctx.beginPath(); ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+			ctx.fillStyle = color; ctx.fill();
+			if (outlineColor) { ctx.strokeStyle = outlineColor; ctx.lineWidth = outlineWidth; ctx.stroke(); }
+		}
+		function strokePath(points, color, width = 2) {
+			ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+			points.slice(1).forEach(point => ctx.lineTo(point[0], point[1]));
+			ctx.closePath(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+		}
 		function adjustColor(hex, amount) {
 			const channels = [1, 3, 5].map(start => Math.max(0, Math.min(255, parseInt(hex.slice(start, start + 2), 16) + amount)));
 			return `#${channels.map(channel => channel.toString(16).padStart(2, "0")).join("")}`;
 		}
 		function drawScene() {
 			const palette = gerPalettes[state.gerPalette];
-			const dark = palette === "#b44737" ? "#762e2b" : palette === "#2e7165" ? "#194b45" : palette === "#b58738" ? "#725523" : "#38455f";
-			rect(0, 0, 480, 560, "#cbb98e");
-			rect(0, 0, 480, 53, "#b9cbb2");
-			rect(0, 53, 480, 15, "#d8c99e");
-			rect(0, 68, 480, 326, "#eee4c9");
-			rect(0, 394, 480, 166, "#a97950");
-			rect(0, 394, 480, 10, "#d0a46e");
-			for (let x = 0; x < 480; x += 16) {
-				rect(x, 68, 2, 326, x % 32 === 0 ? "rgba(137,103,63,.12)" : "rgba(255,248,218,.35)");
+			const dark = adjustColor(palette, -32);
+			const furniture = furnitureColors[state.furnitureColor] || furnitureColors[0];
+			const furnitureDark = adjustColor(furniture, -32);
+			const furnitureLight = adjustColor(furniture, 28);
+			const wallOffset = state.decorPositions?.wall || { x: 0, y: 0 };
+			const bedOffset = state.decorPositions?.bed || { x: 0, y: 0 };
+			const chestOffset = state.decorPositions?.chest || { x: 0, y: 0 };
+			const togooOffset = state.decorPositions?.togoo || { x: 0, y: 0 };
+			canvas.classList.toggle("arranging", state.arrange);
+			document.querySelector("#sceneCaption").textContent = state.arrange ? "DRAG FURNITURE TO REARRANGE" : "WASD / ARROWS · EXPLORE YOUR GER";
+			rect(0, 0, 480, 560, "#dce8d9");
+			for (let i = 0; i < 22; i++) rect((i * 43) % 470, 43 + (i * 67) % 480, 3, 3, i % 2 ? "#cadbc9" : "#edf0dc");
+			oval(240, 292, 224, 238, "rgba(53, 63, 48, .12)");
+			const roof = [[240, 38], [285, 49], [330, 75], [371, 111], [405, 158], [428, 211], [434, 260], [46, 260], [52, 211], [75, 158], [109, 111], [150, 75], [195, 49]];
+			path(roof, "#e4d4b5"); strokePath(roof, "#aa8c79", 7);
+			for (let i = 0; i < 17; i++) {
+				const x = 61 + i * 22.4;
+				const y = 221 + Math.abs(x - 240) * .08;
+				ctx.strokeStyle = i % 2 ? "#b69a7f" : "#c4a98b"; ctx.lineWidth = 4;
+				ctx.beginPath(); ctx.moveTo(240, 108); ctx.lineTo(x, y); ctx.stroke();
 			}
-			rect(24, 82, 432, 7, "#8c643e"); rect(29, 89, 422, 3, "#d7bd85");
-			for (let x = 28; x < 450; x += 18) {
-				rect(x, 91, 2, 303, "#aa8155");
-				rect(x + 7, 91, 2, 303, "#dfc99a");
+			oval(240, 108, 38, 20, "#a98777"); oval(240, 108, 29, 14, "#efdcae"); oval(240, 107, 17, 7, "#a9c5b7");
+			oval(240, 107, 8, 3, "#657e74");
+			for (let i = 0; i < 8; i++) rect(210 + i * 9, 127, 5, 6, i % 2 ? "#f2dba9" : "#8bad9d");
+
+			path([[60, 199], [420, 199], [420, 316], [387, 336], [93, 336], [60, 316]], "#fbf1dc");
+			strokePath([[60, 199], [420, 199], [420, 316], [387, 336], [93, 336], [60, 316]], "#b2957d", 5);
+			for (let x = 72; x < 418; x += 25) {
+				ctx.strokeStyle = "rgba(160, 126, 100, .55)"; ctx.lineWidth = 2;
+				ctx.beginPath(); ctx.moveTo(x, 205); ctx.lineTo(x + 47, 307); ctx.moveTo(x + 47, 205); ctx.lineTo(x, 307); ctx.stroke();
 			}
-			for (let y = 110; y < 390; y += 22) {
-				for (let x = 28; x < 450; x += 18) {
-					rect(x, y, 10, 2, "#936942"); rect(x + 8, y + 11, 10, 2, "#936942");
+			rect(74, 222, 67, 55, "#b98d77"); rect(79, 227, 57, 45, "#edd2a3");
+			rect(84, 232, 47, 35, "#a4c2b6"); rect(105, 232, 4, 35, "#f1dfb8"); rect(84, 247, 47, 4, "#f1dfb8");
+			ctx.save(); ctx.translate(wallOffset.x, wallOffset.y);
+			rect(344, 216, 61, 72, dark); rect(350, 222, 49, 60, palette);
+			for (let i = 0; i < 4; i++) { rect(357 + i * 12, 231, 3, 42, "#f0d69f"); rect(354, 239 + i * 11, 41, 3, "#f0d69f"); }
+			if (state.decor === 0) {
+				rect(367, 239, 7, 7, "#f6dfaa"); rect(374, 246, 7, 7, "#f6dfaa");
+				rect(367, 253, 7, 7, "#f6dfaa"); rect(360, 246, 7, 7, "#f6dfaa");
+				rect(374, 246, 7, 7, palette); rect(367, 246, 7, 7, palette);
+			} else if (state.decor === 1) {
+				rect(359, 246, 6, 8, "#f6dfaa"); rect(365, 239, 6, 15, "#f6dfaa");
+				rect(371, 235, 6, 19, "#f6dfaa"); rect(377, 241, 6, 13, "#f6dfaa"); rect(383, 247, 6, 7, "#f6dfaa");
+				rect(362, 254, 24, 4, palette);
+			} else {
+				oval(374, 246, 11, 11, "#f6dfaa"); oval(374, 246, 6, 6, palette);
+				rect(350, 260, 3, 10, furnitureDark); rect(347, 256, 8, 5, furnitureDark);
+				rect(354, 255, 4, 4, "#f6dfaa"); rect(348, 252, 3, 3, "#f6dfaa");
+			}
+			ctx.restore();
+			path([[287, 223], [303, 211], [311, 221], [308, 251], [320, 259], [314, 271], [294, 263], [298, 248]], "#9bbdc9");
+			rect(294, 225, 11, 3, "#f0dca9"); rect(301, 232, 3, 18, "#f0dca9");
+			path([[320, 262], [316, 255], [319, 242], [325, 248], [331, 239], [337, 252], [331, 264]], "#ac806c");
+			rect(322, 261, 7, 60, "#99745f"); rect(316, 313, 21, 28, "#bc927a"); rect(321, 317, 11, 20, "#8f6c60");
+			rect(325, 262, 2, 75, "#edd9ad"); rect(320, 269, 2, 43, "#d6bb93"); rect(329, 269, 2, 43, "#d6bb93");
+
+			path([[53, 300], [427, 300], [458, 467], [240, 543], [22, 467]], "#ecddbf");
+			strokePath([[53, 300], [427, 300], [458, 467], [240, 543], [22, 467]], "#b2957d", 5);
+			for (let y = 326; y < 462; y += 24) {
+				const inset = Math.round((y - 326) * .31);
+				ctx.strokeStyle = "rgba(163, 130, 101, .2)"; ctx.lineWidth = 2;
+				ctx.beginPath(); ctx.moveTo(54 + inset, y); ctx.lineTo(426 - inset, y); ctx.stroke();
+			}
+			const rugColor = palette;
+			const rugLight = adjustColor(palette, 38);
+			const rugDark = adjustColor(palette, -38);
+			path([[240, 326], [348, 383], [240, 451], [132, 383]], dark);
+			path([[240, 334], [336, 383], [240, 442], [144, 383]], furnitureLight);
+			path([[240, 342], [324, 383], [240, 434], [156, 383]], rugColor);
+			if (state.rug === 0) {
+				for (let i = 0; i < 5; i++) {
+					const y = 361 + i * 10;
+					path([[240, y - 4], [246, y], [240, y + 4], [234, y]], i % 2 ? furnitureLight : "#faf0d9");
+				}
+			} else if (state.rug === 1) {
+				for (let i = 0; i < 6; i++) {
+					const x = 181 + i * 20;
+					rect(x, 372, 8, 4, rugLight); rect(x + 2, 368, 4, 4, rugLight); rect(x + 2, 376, 4, 4, rugLight);
+				}
+				rect(191, 391, 98, 3, rugDark); rect(207, 399, 66, 3, rugDark);
+			} else {
+				oval(240, 384, 27, 16, rugDark); oval(240, 384, 19, 11, rugLight); oval(240, 384, 11, 7, rugColor);
+				for (let i = 0; i < 4; i++) { rect(236 + i * 3, 363, 2, 4, rugLight); rect(236 + i * 3, 401, 2, 4, rugLight); }
+			}
+			ctx.save(); ctx.translate(bedOffset.x, bedOffset.y);
+			if (state.bed) {
+				rect(282, 346, 8, 37, furnitureDark); rect(386, 351, 8, 37, furnitureDark);
+				rect(283, 376, 9, 6, furnitureLight); rect(387, 381, 9, 6, furnitureLight);
+				path([[267, 337], [337, 308], [412, 343], [339, 379]], furnitureDark);
+				path([[274, 329], [337, 301], [402, 331], [338, 364]], furniture);
+				path([[287, 326], [337, 306], [391, 331], [339, 355]], "#f5e8d1");
+				path([[300, 326], [338, 310], [381, 330], [339, 350]], rugColor);
+				path([[281, 327], [298, 320], [316, 328], [298, 336]], "#fff7e6");
+				for (let i = 0; i < 5; i++) rect(326 + i * 8, 324 + i * 4, 4, 3, furnitureLight);
+			}
+			ctx.restore();
+			ctx.save(); ctx.translate(chestOffset.x, chestOffset.y);
+			if (state.chest) {
+				rect(52, 378, 72, 39, furnitureDark); rect(57, 372, 62, 10, furnitureLight);
+				rect(59, 385, 58, 27, furniture); rect(64, 389, 48, 3, "#f0d49e");
+				rect(73, 399, 8, 3, "#f0d49e"); rect(80, 395, 3, 12, "#f0d49e"); rect(91, 399, 8, 3, "#f0d49e");
+			}
+			ctx.restore();
+			if (state.hearth) {
+				oval(240, 370, 26, 16, "#ab9686"); oval(240, 366, 19, 10, "#d5bd9d");
+				path([[230, 366], [235, 354], [241, 366], [247, 352], [253, 367]], "#e2a78f");
+				path([[237, 364], [240, 348], [245, 365]], "#efc68d"); rect(239, 352, 4, 8, "#fff0c8");
+			}
+			ctx.save(); ctx.translate(togooOffset.x, togooOffset.y);
+			if (state.togoo) {
+				oval(158, 390, 22, 11, furnitureDark, furniture, 3);
+				path([[139, 389], [144, 400], [152, 405], [164, 405], [172, 400], [177, 389]], furniture);
+				oval(158, 389, 18, 7, furnitureLight); rect(151, 381, 14, 3, furnitureDark);
+				rect(134, 386, 5, 3, furnitureDark); rect(177, 386, 5, 3, furnitureDark);
+			}
+			ctx.restore();
+			path([[22, 466], [240, 542], [458, 466], [458, 485], [240, 558], [22, 485]], "#9d6d48");
+			strokePath([[22, 466], [240, 542], [458, 466]], "#6f503b", 5);
+			drawPixelCharacter();
+			homeContext.clearRect(0, 0, homePreview.width, homePreview.height);
+			homeContext.drawImage(canvas, 0, 0);
+			homeContext.save();
+			homeContext.translate(state.playerX, state.playerY);
+			homeContext.drawImage(avatarCanvas, 0, 0, 480, 560);
+			homeContext.restore();
+		}
+
+		function drawPixelCharacter() {
+			avatarContext.clearRect(0, 0, avatarCanvas.width, avatarCanvas.height);
+			const size = 2;
+			const originX = 88;
+			const originY = 86;
+			const pixel = (x, y, width, height, color) => {
+				avatarContext.fillStyle = color;
+				avatarContext.fillRect(originX + x * size, originY + y * size, width * size, height * size);
+			};
+			const hairColor = hairColors[state.hairColor];
+			const skin = skinTones[state.skin];
+			const shade = adjustColor(state.fabric, -34);
+			const light = adjustColor(state.fabric, 30);
+			const gold = state.trimColor;
+			const genderLook = {
+				girl: { hair: 0, shoulder: 7, bust: 8, waist: 6, hips: 8, hem: 44, hemWidth: 9, pants: false },
+				boy: { hair: 1, shoulder: 9, bust: 10, waist: 7, hips: 8, hem: 38, hemWidth: 8, pants: true },
+				nonbinary: { hair: 2, shoulder: 8, bust: 9, waist: 6, hips: 9, hem: 41, hemWidth: 9, pants: true }
+			}[state.gender];
+			const deel = deelProfiles[state.outfit] || deelProfiles[0];
+			const hairStyle = state.hairChosen ? state.hair : genderLook.hair;
+			const genderTint = state.gender === "boy" ? -16 : state.gender === "nonbinary" ? 12 : 0;
+			const garment = adjustColor(state.fabric, genderTint + deel.tint);
+			const garmentShade = adjustColor(garment, -38);
+			const shoulderWidth = genderLook.shoulder + Math.round((state.shoulder - 50) / 10) + deel.shoulder;
+			const waistWidth = Math.max(3, genderLook.waist + Math.round((state.waist - 50) / 10) + deel.waist);
+			const bustWidth = Math.max(4, genderLook.bust + Math.round((state.bustSize - 50) / 5) + Math.max(0, deel.shoulder));
+			const hipWidth = genderLook.hips + Math.round((state.hips - 50) / 10) + Math.max(0, deel.flare);
+			const hemWidth = Math.max(7, genderLook.hemWidth + Math.round((state.hips - 50) / 12) + [-2, 0][state.cut] + deel.flare);
+			const hem = genderLook.hem + Math.round((state.height - 50) / 10) + deel.length;
+			const bodyContour = [[0, shoulderWidth], [.2, bustWidth], [.48, waistWidth], [.76, hipWidth], [1, hemWidth]];
+
+			const trouserTop = genderLook.pants || deel.trousers ? hem - 1 : hem + 1;
+			pixel(11, trouserTop, 4, 49 - trouserTop, adjustColor(garment, -26));
+			pixel(17, trouserTop, 4, 49 - trouserTop, adjustColor(garment, -40));
+			pixel(10, 48, 6, 3, "#604234"); pixel(17, 48, 6, 3, "#604234");
+			pixel(9, 49, 2, 1, "#7b5139"); pixel(22, 49, 2, 1, "#7b5139");
+			pixel(11, 48, 4, 1, gold); pixel(18, 48, 4, 1, gold);
+
+			if (hairStyle === 0) {
+				pixel(13, 1, 6, 1, hairColor); pixel(11, 2, 10, 1, hairColor);
+				pixel(9, 3, 14, 2, hairColor); pixel(8, 5, 16, 2, hairColor); pixel(7, 7, 18, 2, hairColor);
+				pixel(8, 8, 3, 10, hairColor); pixel(21, 8, 3, 10, hairColor);
+				pixel(8, 15, 3, 11, hairColor); pixel(21, 15, 3, 11, hairColor);
+				for (let row = 17; row < 26; row += 3) { pixel(8, row, 3, 1, adjustColor(hairColor, 30)); pixel(21, row + 1, 3, 1, adjustColor(hairColor, 30)); }
+				pixel(8, 25, 3, 2, "#a84b3e"); pixel(21, 25, 3, 2, "#a84b3e");
+			} else if (hairStyle === 1) {
+				pixel(13, 1, 6, 1, hairColor); pixel(11, 2, 10, 1, hairColor); pixel(9, 3, 14, 2, hairColor);
+				pixel(8, 5, 16, 3, hairColor);
+				pixel(8, 8, 3, 6, hairColor); pixel(21, 8, 3, 6, hairColor);
+				pixel(10, 9, 5, 2, adjustColor(hairColor, 22));
+			} else if (hairStyle === 2) {
+				pixel(13, 0, 6, 4, hairColor); pixel(11, 3, 10, 2, hairColor); pixel(9, 5, 14, 2, hairColor);
+				pixel(8, 7, 16, 2, hairColor); pixel(8, 8, 3, 11, hairColor); pixel(21, 8, 3, 11, hairColor);
+				pixel(14, 2, 4, 1, adjustColor(hairColor, 28)); pixel(15, 1, 2, 2, "#d8bd79");
+			} else if (hairStyle === 3) {
+				pixel(6, 1, 5, 4, hairColor); pixel(7, 0, 3, 2, adjustColor(hairColor, 18));
+				pixel(21, 1, 5, 4, hairColor); pixel(22, 0, 3, 2, adjustColor(hairColor, 18));
+				pixel(10, 4, 12, 4, hairColor); pixel(8, 7, 16, 2, hairColor);
+				pixel(8, 8, 3, 10, hairColor); pixel(21, 8, 3, 10, hairColor);
+				pixel(8, 2, 1, 1, "#d8bd79"); pixel(25, 2, 1, 1, "#d8bd79");
+			} else if (hairStyle === 4) {
+				pixel(12, 2, 8, 2, hairColor); pixel(10, 4, 12, 3, hairColor); pixel(8, 7, 16, 2, hairColor);
+				pixel(8, 8, 3, 9, hairColor); pixel(21, 8, 3, 9, hairColor);
+				pixel(23, 12, 4, 3, hairColor); pixel(25, 14, 3, 4, hairColor);
+				pixel(27, 17, 2, 8, hairColor); pixel(26, 24, 3, 5, hairColor);
+				pixel(28, 24, 1, 1, adjustColor(hairColor, 26));
+			} else if (hairStyle === 5) {
+				pixel(13, 1, 6, 1, hairColor); pixel(10, 2, 12, 3, hairColor); pixel(8, 5, 16, 3, hairColor);
+				pixel(7, 8, 4, 19, hairColor); pixel(21, 8, 4, 19, hairColor);
+				pixel(8, 25, 3, 4, adjustColor(hairColor, -15)); pixel(21, 25, 3, 4, adjustColor(hairColor, -15));
+			} else if (hairStyle === 6) {
+				pixel(13, 1, 6, 1, hairColor); pixel(10, 2, 12, 3, hairColor); pixel(8, 5, 16, 3, hairColor);
+				pixel(8, 8, 3, 14, hairColor); pixel(21, 8, 3, 14, hairColor);
+				pixel(8, 19, 3, 8, hairColor); pixel(20, 19, 3, 8, hairColor);
+			} else {
+				pixel(13, 1, 6, 2, hairColor); pixel(10, 3, 12, 3, hairColor); pixel(8, 6, 16, 3, hairColor);
+				pixel(8, 8, 3, 11, hairColor); pixel(21, 8, 3, 11, hairColor);
+				for (let x = 9; x < 23; x += 3) pixel(x, 6 + (x % 2), 2, 1, adjustColor(hairColor, 25));
+			}
+
+			const faceRows = [8, 12, 14, 16, 16, 16, 16, 16, 14, 12, 8];
+			const faceWidthScale = .9 + (Math.max(35, Math.min(65, state.faceWidth)) - 35) / 30 * .12;
+			const scaledFaceRows = faceRows.map(width => Math.max(4, Math.round(width * faceWidthScale)));
+			const widestFaceRow = Math.max(...scaledFaceRows);
+			const faceLeft = 16 - Math.floor(widestFaceRow / 2);
+			pixel(faceLeft - 2, 11, 2, 4, adjustColor(skin, -22));
+			pixel(faceLeft + widestFaceRow, 11, 2, 4, adjustColor(skin, -22));
+			scaledFaceRows.forEach((width, row) => {
+				const left = 16 - Math.floor(width / 2);
+				pixel(left, 8 + row, width, 1, row === 0 || row === scaledFaceRows.length - 1 ? adjustColor(skin, -12) : skin);
+			});
+			pixel(15, 19, 2, 2, adjustColor(skin, -12)); pixel(15, 19, 2, 1, skin);
+			pixel(13, 21, 6, 1, gold);
+			const browColor = browColors[state.brow];
+			const browWidth = state.brow === 2 ? 4 : 3;
+			const browHeight = state.brow === 0 ? 1 : 2;
+			pixel(10, 9, browWidth, browHeight, browColor); pixel(19, 9, browWidth, browHeight, browColor);
+			if (state.brow === 1) { pixel(10, 8, 2, 1, browColor); pixel(21, 8, 2, 1, browColor); }
+
+			const eyeSize = Math.max(50, Math.min(70, state.eyeSize));
+			const eyeWidth = 4 + Math.round((eyeSize - 60) / 20);
+			const eyeHeight = eyeSize >= 68 ? 3 : 2;
+			const irisWidth = eyeWidth - 1;
+			const eyeGap = 2;
+			const leftEye = 10;
+			const rightEye = 18;
+			for (const eyeX of [leftEye, rightEye]) {
+				pixel(eyeX, 11, eyeWidth, eyeHeight, "#fff4df");
+				pixel(eyeX + 1, 11, irisWidth, eyeHeight, eyeColors[state.eyeColor]);
+				pixel(eyeX + 2, 11, 1, eyeHeight, "#252329");
+				pixel(eyeX + 1, 11, 1, 1, "#fffdf6");
+			}
+			pixel(10, 15, 2, 1, "#e2a2a0"); pixel(20, 15, 2, 1, "#e2a2a0");
+			pixel(15, 15, 2, 1, adjustColor(skin, -32));
+			const mouthWidth = state.mouthWidth > 55 ? 3 : 2;
+			pixel(16 - Math.floor(mouthWidth / 2), 17, mouthWidth, 1, makeupColors[state.lip]);
+			if (state.makeup > 0) {
+				pixel(10, 15, 2, 1, makeupColors[state.makeup]); pixel(20, 15, 2, 1, makeupColors[state.makeup]);
+				if (state.makeup >= 4) { pixel(10, 14, 1, 1, "#fff0c8"); pixel(21, 14, 1, 1, "#fff0c8"); }
+			}
+			pixel(10, 6, 12, 2, hairColor); pixel(9, 8, 4, 1, hairColor); pixel(14, 8, 4, 1, hairColor); pixel(19, 8, 4, 1, hairColor);
+			pixel(12, 4, 4, 1, adjustColor(hairColor, 24)); pixel(19, 5, 2, 1, adjustColor(hairColor, 24));
+
+			const sleeveWidth = 4;
+			const leftSleeve = 16 - shoulderWidth - sleeveWidth;
+			const rightSleeve = 16 + shoulderWidth;
+			pixel(leftSleeve, 24, sleeveWidth, 9, garmentShade); pixel(rightSleeve, 24, sleeveWidth, 9, garmentShade);
+			pixel(leftSleeve + 1, 25, sleeveWidth - 2, 7, garment); pixel(rightSleeve + 1, 25, sleeveWidth - 2, 7, garment);
+			pixel(leftSleeve, 32, sleeveWidth, 2, gold); pixel(rightSleeve, 32, sleeveWidth, 2, gold);
+			pixel(leftSleeve, 34, sleeveWidth, 3, skin); pixel(rightSleeve, 34, sleeveWidth, 3, skin);
+			for (let row = 0; row < hem - 24; row++) {
+				const progress = row / (hem - 25);
+				const segment = bodyContour.findIndex(([stop]) => progress <= stop);
+				const [startAt, startWidth] = bodyContour[Math.max(0, segment - 1)];
+				const [endAt, endWidth] = bodyContour[Math.max(1, segment)];
+				const shapeProgress = Math.max(0, Math.min(1, (progress - startAt) / (endAt - startAt)));
+				const eased = shapeProgress * shapeProgress * (3 - 2 * shapeProgress);
+				const halfWidth = Math.round(startWidth + (endWidth - startWidth) * eased);
+				const left = 16 - halfWidth;
+				pixel(left, 24 + row, halfWidth * 2, 1, row % 5 === 0 ? light : garment);
+				pixel(left, 24 + row, 2, 1, garmentShade);
+				pixel(left + halfWidth * 2 - 2, 24 + row, 2, 1, garmentShade);
+			}
+			for (let row = 0; row < 6; row++) {
+				pixel(12 + row, 24 + row, 1, 1, gold);
+				pixel(20 - row, 24 + row, 1, 1, gold);
+			}
+			if (state.outfit === 1) {
+				pixel(12, 24, 8, 2, gold); pixel(13, 25, 2, 1, "#fff0c8"); pixel(17, 25, 2, 1, "#fff0c8");
+				for (let row = 28; row < hem - 2; row += 4) { pixel(13, row, 1, 1, gold); pixel(18, row, 1, 1, gold); }
+			}
+			if (state.outfit === 2) {
+				pixel(11, 23, 10, 2, "#f6efe1"); pixel(leftSleeve, 31, sleeveWidth, 2, "#f6efe1");
+				pixel(rightSleeve, 31, sleeveWidth, 2, "#f6efe1"); pixel(11, 36, 2, 4, "#f6efe1"); pixel(19, 36, 2, 4, "#f6efe1");
+			}
+			if (state.outfit === 3) {
+				pixel(11, 36, 2, 7, garmentShade); pixel(19, 36, 2, 7, garmentShade);
+				pixel(12, 36, 1, 6, light); pixel(19, 36, 1, 6, light);
+			}
+			if (state.outfit === 4) {
+				pixel(16 - hemWidth, hem - 3, hemWidth * 2, 1, "#f6efe1");
+				pixel(10, 27, 1, hem - 29, light); pixel(21, 27, 1, hem - 29, light);
+			}
+			if (state.outfit === 5) {
+				pixel(10, 24, 12, 3, gold); pixel(12, 25, 2, 1, "#fff0c8"); pixel(18, 25, 2, 1, "#fff0c8");
+				for (let row = 28; row < hem - 2; row += 4) { pixel(11, row, 1, 1, gold); pixel(20, row, 1, 1, gold); }
+			}
+			if (state.outfit === 6) {
+				pixel(leftSleeve + 1, 26, 2, 3, "#f6efe1"); pixel(rightSleeve + 1, 26, 2, 3, "#f6efe1");
+				pixel(12, 29, 1, hem - 30, light); pixel(19, 29, 1, hem - 30, light);
+			}
+			if (state.outfit === 7) {
+				pixel(10, 27, 3, 5, garmentShade); pixel(19, 27, 3, 5, garmentShade);
+				pixel(11, 28, 1, 3, gold); pixel(20, 28, 1, 3, gold);
+			}
+			const beltY = 33;
+			pixel(16 - waistWidth, beltY, waistWidth * 2, 2, "#c67e78");
+			pixel(16 - waistWidth, beltY, waistWidth * 2, 1, gold);
+			pixel(15, beltY, 3, 3, gold); pixel(16, beltY + 1, 1, 1, "#fff0c8");
+			for (let row = 29; row < hem - 2; row += 6) {
+				if (state.embroidery === 0) {
+					pixel(15, row - 2, 3, 1, gold); pixel(14, row - 1, 5, 1, gold); pixel(13, row, 7, 1, gold); pixel(14, row + 1, 5, 1, gold); pixel(15, row + 2, 3, 1, gold);
+				} else if (state.embroidery === 1) {
+					pixel(14, row, 5, 1, gold); pixel(16, row - 2, 1, 5, gold); pixel(13, row - 1, 1, 1, gold); pixel(19, row - 1, 1, 1, gold); pixel(15, row, 3, 1, "#fff0c8");
+				} else if (state.embroidery === 2) {
+					pixel(12, row - 1, 4, 1, gold); pixel(16, row, 4, 1, gold); pixel(12, row + 1, 4, 1, gold); pixel(19, row - 1, 1, 1, gold);
+				} else if (state.embroidery === 3) {
+					pixel(13, row - 1, 2, 1, gold); pixel(17, row - 1, 2, 1, gold); pixel(12, row, 3, 1, gold); pixel(17, row, 3, 1, gold); pixel(13, row + 1, 6, 1, gold);
+				} else if (state.embroidery === 4) {
+					pixel(15, row - 2, 3, 1, gold); pixel(13, row - 1, 2, 1, gold); pixel(18, row - 1, 2, 1, gold); pixel(12, row, 3, 1, gold); pixel(17, row, 3, 1, gold); pixel(14, row + 1, 5, 1, gold);
+				} else {
+					pixel(15, row, 3, 1, gold); pixel(14, row - 1, 1, 2, gold); pixel(18, row - 1, 1, 2, gold);
+				pixel(12, row - 2, 3, 1, gold); pixel(19, row - 2, 3, 1, gold); pixel(11, row - 1, 1, 2, gold); pixel(22, row - 1, 1, 2, gold);
 				}
 			}
-			// Roof poles converge toward the crown ring of the ger.
-			for (let i = 0; i < 17; i++) {
-				const x = 9 + i * 29;
-				ctx.strokeStyle = i % 2 ? "#876441" : "#a17a4d"; ctx.lineWidth = 3;
-				ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(240, 104); ctx.stroke();
+			pixel(16 - hemWidth, hem - 1, hemWidth * 2, 1, gold);
+			if (hairStyle === 0) {
+				pixel(7, 24, 2, 3, hairColor); pixel(23, 24, 2, 3, hairColor);
+				for (let row = 0; row < 8; row++) {
+					const y = 27 + row;
+					const left = 4 + row % 2;
+					const right = 26 - row % 2;
+					pixel(left, y, 2, 1, hairColor); pixel(right, y, 2, 1, hairColor);
+					pixel(left, y, 1, 1, adjustColor(hairColor, 25)); pixel(right + 1, y, 1, 1, adjustColor(hairColor, 25));
+				}
+				pixel(5, 35, 2, 2, gold); pixel(25, 35, 2, 2, gold);
 			}
-			rect(208, 12, 64, 15, "#a64535"); rect(218, 27, 44, 8, "#ead5a3");
-			for (let i = 0; i < 6; i++) rect(213 + i * 10, 16, 5, 6, i % 2 ? "#efd49a" : "#355f52");
-			// A low lattice window and a decorated panel bring the interior to life.
-			rect(31, 135, 90, 92, "#9d5739"); rect(37, 141, 78, 80, "#dfa766");
-			rect(42, 146, 68, 70, "#8aa38a"); rect(74, 146, 4, 70, "#e2cb98"); rect(42, 179, 68, 4, "#e2cb98");
-			rect(359, 127, 88, 123, dark); rect(366, 135, 74, 107, palette);
-			for (let i = 0; i < 5; i++) {
-				rect(376 + i * 12, 145, 3, 83, "#edcf8f"); rect(370, 152 + i * 17, 66, 3, "#edcf8f");
+			if (hairStyle === 5) {
+				for (let row = 0; row < 7; row++) { pixel(6, 27 + row, 2, 1, hairColor); pixel(24, 27 + row, 2, 1, hairColor); }
 			}
-			if (state.decor === 1) {
-				rect(397, 158, 12, 12, "#edcf8f"); rect(385, 170, 36, 5, "#edcf8f"); rect(397, 176, 12, 24, "#edcf8f");
-			} else if (state.decor === 2) {
-				for (let i = 0; i < 3; i++) { rect(378 + i * 20, 160, 10, 5, "#edcf8f"); rect(383 + i * 20, 165, 5, 35, "#edcf8f"); rect(378 + i * 20, 200, 10, 5, "#edcf8f"); }
-			} else {
-				rect(385, 157, 36, 4, "#edcf8f"); rect(401, 161, 4, 42, "#edcf8f"); rect(390, 169, 26, 4, "#edcf8f"); rect(393, 185, 20, 4, "#edcf8f");
+			if (hairStyle === 6) {
+				for (let row = 0; row < 6; row++) { pixel(6 + row % 2, 28 + row, 2, 1, hairColor); pixel(23 - row % 2, 28 + row, 2, 1, hairColor); }
 			}
-			rect(0, 350, 480, 45, "#d9c89d"); rect(0, 350, 480, 5, "#b29261");
-			// Rug: layered borders and a woven, repeating center motif.
-			rect(88, 411, 304, 102, dark); rect(94, 417, 292, 90, palette);
-			rect(103, 425, 274, 74, "#d9b671"); rect(109, 431, 262, 62, dark);
-			rect(115, 437, 250, 50, palette);
-			const motif = state.rug === 1 ? "#f0d7a1" : state.rug === 2 ? "#e5bd71" : "#dfc28a";
-			for (let i = 0; i < 8; i++) {
-				const x = 127 + i * 31;
-				rect(x, 447, 11, 6, motif); rect(x + 5, 440, 6, 20, motif); rect(x, 460, 17, 5, motif);
-				if (state.rug === 2) rect(x + 2, 472, 8, 6, "#f0d7a1");
+			if (hairStyle === 7) { pixel(8, 7, 3, 2, gold); pixel(21, 7, 3, 2, gold); }
+			if (state.outfit === 2) { pixel(10, 22, 12, 2, "#f6efe1"); pixel(11, 23, 10, 1, "#f6efe1"); }
+			if (state.accessory === 1) { pixel(12, 26, 2, 2, "#d8dfe0"); pixel(18, 26, 2, 2, "#d8dfe0"); }
+			if (state.accessory === 2) { for (let row = 0; row < 8; row++) pixel(11 + Math.floor(row / 2), 25 + row, 2, 1, "#cf8985"); }
+			if (state.accessory === 3) { pixel(11, 23, 10, 2, "#f0e5d3"); pixel(10, 24, 2, 2, "#f0e5d3"); pixel(20, 24, 2, 2, "#f0e5d3"); }
+			if (state.accessory === 4) { pixel(15, 24, 3, 2, "#b85c61"); pixel(16, 26, 2, 3, "#cf7777"); pixel(16, 29, 2, 2, gold); }
+			if (state.hat > 0) {
+				const hatColor = hatColors[state.hatColor] || hatColors[0];
+				const hatShade = adjustColor(hatColor, -34);
+				if (state.hat === 1) {
+					pixel(8, 6, 16, 2, hatShade); pixel(10, 4, 12, 2, hatColor); pixel(12, 2, 8, 2, hatColor);
+					pixel(14, 1, 4, 2, hatColor); pixel(15, 0, 2, 1, gold); pixel(15, 4, 2, 2, gold);
+				} else if (state.hat === 2) {
+					pixel(9, 4, 4, 8, hatColor); pixel(19, 4, 4, 8, hatColor); pixel(12, 2, 8, 8, hatColor);
+					pixel(10, 4, 2, 2, gold); pixel(20, 4, 2, 2, gold); pixel(15, 2, 2, 6, gold);
+				} else if (state.hat === 3) {
+					pixel(10, 3, 12, 4, hatColor); pixel(8, 6, 16, 2, hatShade);
+					pixel(8, 7, 4, 6, hatColor); pixel(20, 7, 4, 6, hatColor);
+					pixel(9, 11, 2, 2, "#f0e5d3"); pixel(21, 11, 2, 2, "#f0e5d3");
+				} else {
+					pixel(8, 6, 16, 2, hatShade); pixel(10, 4, 12, 2, hatColor); pixel(12, 2, 8, 2, hatColor);
+					pixel(14, 0, 4, 3, hatColor); pixel(15, 0, 2, 1, "#f0d99f"); pixel(15, 4, 2, 2, gold);
+					pixel(19, 0, 1, 4, "#d7898a"); pixel(19, 4, 2, 2, "#d7898a");
+				}
 			}
-			// Family chest and a little kettle beside the hearth.
-			rect(19, 303, 88, 51, "#80533c"); rect(24, 297, 78, 12, "#ad7947"); rect(26, 314, 75, 35, "#a26743");
-			rect(31, 321, 64, 4, "#e1ba72"); rect(60, 321, 5, 19, "#e1ba72"); rect(48, 330, 29, 3, "#e1ba72");
-			rect(391, 342, 64, 12, "#87563c"); rect(397, 353, 5, 37, "#684732"); rect(446, 353, 5, 37, "#684732");
-			rect(406, 320, 27, 21, "#b2a08a"); rect(411, 314, 17, 8, "#ccb99d"); rect(415, 307, 7, 8, "#d5a348");
-			if (document.querySelector('[data-key="hearth"]')?.checked !== false) {
-				rect(210, 347, 60, 38, "#68544a"); rect(218, 343, 44, 10, "#baa285");
-				rect(228, 336, 25, 12, "#e19843"); rect(235, 326, 12, 16, "#f0c56f"); rect(239, 321, 5, 12, "#fff0ae");
-			}
-			if (document.querySelector('[data-key="chest"]')?.checked === false) rect(12, 290, 111, 76, "#eee4c9");
-			drawCharacter();
-			rect(0, 0, 8, 560, "rgba(62,60,44,.08)"); rect(472, 0, 8, 560, "rgba(62,60,44,.08)");
+			positionCharacter();
 		}
 
 		function drawPixelCharacterLegacy() {
@@ -645,7 +1026,7 @@
 		}
 
 		function drawCharacter() {
-			const svg = document.querySelector("#avatar");
+			const svg = document.querySelector("#avatarSource");
 			if (!svg) return;
 			const skin = skinTones[state.skin];
 			const hair = hairColors[state.hairColor];
@@ -653,6 +1034,8 @@
 			const brows = browColors[state.brow];
 			const garment = state.fabric;
 			const trim = state.trimColor;
+			const clothDark = adjustColor(garment, -52);
+			const clothLight = adjustColor(garment, 48);
 			const profile = state.gender === "girl"
 				? { shoulder: 30, waist: 25, hip: 33, stance: 14 }
 				: state.gender === "boy"
@@ -727,7 +1110,7 @@
 					<path d="M${240 - waist - 1} 319 Q240 325 ${240 + waist + 1} 319 L${240 + waist} 328 Q240 335 ${240 - waist} 328Z" fill="${clothDark}" stroke="${trim}" stroke-width="1.5"/>
 					<path d="M240 322 l5 3 -5 4 -5 -4Z" fill="${trim}"/>
 					<path d="M${hemLeft + 4} 407 Q240 414 ${hemRight - 4} 407" fill="none" stroke="${trim}" stroke-width="3"/>
-					${Array.from({ length: Math.max(3, Math.floor(hemWidth / 12)) }, (_, i, all) => `<circle cx="${hemLeft + 12 + i * ((hemWidth - 24) / (all.length - 1 || 1))}" cy="410" r="1.7" fill="${trim}"/>`).join("")}
+					${Array.from({ length: Math.max(3, Math.floor(hemWidth / 12)) }, (_, i) => { const count = Math.max(3, Math.floor(hemWidth / 12)); return `<circle cx="${hemLeft + 12 + i * ((hemWidth - 24) / (count - 1))}" cy="410" r="1.7" fill="${trim}"/>`; }).join("")}
 					<path d="M190 353 Q197 357 205 352 L204 369 Q198 377 190 370Z M290 353 Q283 357 275 352 L276 369 Q282 377 290 370Z" fill="url(#skin)"/>
 					<path d="M${240 - profile.stance - 10} ${legTop} Q${240 - profile.stance} ${legTop - 5} ${240 - profile.stance + 10} ${legTop} L${240 - profile.stance + 9} 474 Q${240 - profile.stance} 480 ${240 - profile.stance - 9} 474Z" fill="url(#trouser)"/>
 					<path d="M${240 + profile.stance - 10} ${legTop} Q${240 + profile.stance} ${legTop - 5} ${240 + profile.stance + 10} ${legTop} L${240 + profile.stance + 9} 474 Q${240 + profile.stance} 480 ${240 + profile.stance - 9} 474Z" fill="url(#trouser)"/>
@@ -770,14 +1153,80 @@
 				<g transform="translate(240 0) scale(${faceScale} 1) translate(-240 0)"><path d="M205 156 C201 131 215 105 239 101 C263 103 279 128 275 157" fill="none" stroke="${adjustColor(hair, -20)}" stroke-width="1.2" opacity=".6"/></g>
 				${embroidery}
 			`;
+			renderPixelCharacter(svg);
+			positionCharacter();
+		}
+		function renderPixelCharacter(svg) {
+			const version = ++avatarRenderVersion;
+			const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560">${svg.innerHTML}</svg>`;
+			const image = new Image();
+			const objectUrl = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
+			image.onload = () => {
+				if (version === avatarRenderVersion) {
+					avatarContext.clearRect(0, 0, avatarCanvas.width, avatarCanvas.height);
+					avatarContext.drawImage(image, 0, 0, avatarCanvas.width, avatarCanvas.height);
+				}
+				URL.revokeObjectURL(objectUrl);
+			};
+			image.onerror = () => URL.revokeObjectURL(objectUrl);
+			image.src = objectUrl;
+		}
+		function positionCharacter() {
+			avatarCanvas.style.transform = `translate(${state.playerX / 480 * avatarCanvas.clientWidth}px, ${state.playerY / 560 * avatarCanvas.clientHeight}px)`;
+		}
+		function moveCharacter(direction) {
+			const movement = { up: [0, -8], down: [0, 8], left: [-14, 0], right: [14, 0] }[direction];
+			if (!movement) return;
+			state.playerX = Math.max(-118, Math.min(118, state.playerX + movement[0]));
+			state.playerY = Math.max(-18, Math.min(20, state.playerY + movement[1]));
+			positionCharacter();
 		}
 
 		function setTab(tab) {
 			state.tab = tab;
-			document.querySelector("#sceneLabel").textContent = tab === "ger" ? "HOME · MAKE IT YOURS" : tab === "face" ? "PORTRAIT · THE LITTLE DETAILS" : "HOME · THE FAMILY GER";
+			document.querySelector("#sceneLabel").textContent = tab === "ger" ? "GER INTERIOR · CUSTOMIZE" : tab === "face" ? "CHARACTER · DETAILS" : "MONGOLIAN DEEL · OUTFIT";
 			renderControls();
 		}
 		document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => setTab(button.dataset.tab)));
+		document.querySelectorAll("[data-move]").forEach(button => button.addEventListener("click", () => moveCharacter(button.dataset.move)));
+		let draggingDecor = null;
+		function scenePoint(event) {
+			const bounds = canvas.getBoundingClientRect();
+			return { x: (event.clientX - bounds.left) * canvas.width / bounds.width, y: (event.clientY - bounds.top) * canvas.height / bounds.height };
+		}
+		canvas.addEventListener("pointerdown", event => {
+			if (!state.arrange) return;
+			const point = scenePoint(event);
+			const items = [
+				{ key: "bed", enabled: state.bed, x: 267, y: 300, width: 145, height: 90 },
+				{ key: "chest", enabled: state.chest, x: 52, y: 372, width: 72, height: 45 },
+				{ key: "togoo", enabled: state.togoo, x: 134, y: 380, width: 48, height: 28 },
+				{ key: "wall", enabled: true, x: 344, y: 216, width: 61, height: 72 }
+			];
+			const item = items.find(({ key, enabled, x, y, width, height }) => {
+				const offset = state.decorPositions[key] || { x: 0, y: 0 };
+				return enabled && point.x >= x + offset.x && point.x <= x + offset.x + width && point.y >= y + offset.y && point.y <= y + offset.y + height;
+			});
+			if (!item) return;
+			const offset = state.decorPositions[item.key] || { x: 0, y: 0 };
+			draggingDecor = { key: item.key, pointerId: event.pointerId, start: point, offset: { ...offset } };
+			canvas.setPointerCapture(event.pointerId);
+			event.preventDefault();
+		});
+		canvas.addEventListener("pointermove", event => {
+			if (!draggingDecor || !state.arrange || event.pointerId !== draggingDecor.pointerId) return;
+			const point = scenePoint(event);
+			state.decorPositions[draggingDecor.key] = {
+				x: Math.max(-120, Math.min(120, draggingDecor.offset.x + point.x - draggingDecor.start.x)),
+				y: Math.max(-60, Math.min(70, draggingDecor.offset.y + point.y - draggingDecor.start.y))
+			};
+			drawScene();
+		});
+		const finishDecorDrag = event => {
+			if (draggingDecor && (!event || event.pointerId === draggingDecor.pointerId)) draggingDecor = null;
+		};
+		canvas.addEventListener("pointerup", finishDecorDrag);
+		canvas.addEventListener("pointercancel", finishDecorDrag);
 		document.querySelector("#controls").addEventListener("input", event => {
 			const picker = event.target.closest("[data-color-key]");
 			if (picker) {
@@ -799,12 +1248,19 @@
 			const button = event.target.closest("[data-gender]");
 			if (!button) return;
 			state.gender = button.dataset.gender;
+			if (!state.hairChosen) state.hair = { girl: 0, boy: 1, nonbinary: 2 }[state.gender];
 			document.querySelectorAll("[data-gender]").forEach(option => option.setAttribute("aria-pressed", String(option.dataset.gender === state.gender)));
 			drawScene();
 		});
-		document.querySelector("#startGame").addEventListener("click", () => {
+		function closeHomeScreen() {
 			document.querySelector("#titleScreen").classList.add("closed");
 			document.body.classList.remove("title-open");
+		}
+		document.querySelector("#startGame").addEventListener("click", closeHomeScreen);
+		document.querySelector("#continueGame").addEventListener("click", closeHomeScreen);
+		document.querySelector("#openMyGer").addEventListener("click", () => {
+			setTab("ger");
+			closeHomeScreen();
 		});
 		document.querySelector(".brand").addEventListener("click", event => {
 			event.preventDefault();
@@ -813,6 +1269,7 @@
 		});
 		document.querySelector("#saveButton").addEventListener("click", () => {
 			localStorage.setItem("ger-days-save", JSON.stringify(state));
+			document.querySelector("#continueGame").hidden = false;
 		});
 		document.querySelector("#soundButton").addEventListener("click", event => {
 			state.sound = !state.sound;
@@ -843,9 +1300,16 @@
 			if (event.target.id === "quizModal") event.currentTarget.classList.remove("open");
 		});
 		window.addEventListener("keydown", event => {
+			const directions = { ArrowUp: "up", w: "up", W: "up", ArrowDown: "down", s: "down", S: "down", ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right" };
+			const direction = directions[event.key];
+			const isEditing = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName);
+			if (direction && !isEditing && document.querySelector("#titleScreen").classList.contains("closed") && !document.querySelector("#quizModal").classList.contains("open")) {
+				event.preventDefault(); moveCharacter(direction); return;
+			}
 			if (event.key === "Escape") document.querySelector("#quizModal").classList.remove("open");
 			if (["1", "2", "3"].includes(event.key)) setTab(["outfit", "face", "ger"][Number(event.key) - 1]);
 		});
+		window.addEventListener("resize", () => positionCharacter());
 		function updateProgress() {
 			const progress = Math.min(5, state.stars + 1);
 			document.querySelector("#progressText").textContent = `VISIT PREP ${String(progress).padStart(2, "0")} / 05`;
@@ -855,7 +1319,12 @@
 		if (savedState) {
 			try {
 				const saved = JSON.parse(savedState);
+				const savedAccessory = Number(saved.accessory) || 0;
 				Object.assign(state, saved);
+				document.querySelector("#continueGame").hidden = false;
+				if (saved.accessoryVersion !== 2) state.accessory = savedAccessory === 3 ? 0 : savedAccessory > 3 ? savedAccessory - 1 : savedAccessory;
+				state.accessoryVersion = 2;
+				if (!Number.isInteger(state.cut) || state.cut < 0 || state.cut > 1) state.cut = 1;
 				if (!saved.fabric) state.fabric = outfitColors[state.cloth] || outfitColors[0];
 				else state.cloth = outfitColors.indexOf(state.fabric);
 				if (!saved.trimColor) state.trimColor = trimColors[0];
